@@ -74,6 +74,11 @@ ADAPTERS: tuple[AdapterSpec, ...] = (
     AdapterSpec("authenticated_agent_cli", "codex_cli_binary", ("agent_cli_binary",), "which", "codex", "version"),
     AdapterSpec("authenticated_agent_cli", "gemini_cli_binary", ("agent_cli_binary",), "which", "gemini", "version"),
     AdapterSpec("authenticated_agent_cli", "claude_cli_binary", ("agent_cli_binary",), "which", "claude", "version"),
+    # Kimi Code is a local client for hosted Moonshot inference. Discovering the
+    # binary proves neither an authenticated session nor K3 model access, so it
+    # provides only ``agent_cli_binary`` here; readiness comes from
+    # providers.KimiCodeProvider.health_check().
+    AdapterSpec("authenticated_agent_cli", "kimi_cli_binary", ("agent_cli_binary",), "which", "kimi", "version"),
     AdapterSpec("local_model", "ollama_binary", ("local_model_binary",), "which", "ollama", "version"),
     AdapterSpec(
         "existing_api_provider",

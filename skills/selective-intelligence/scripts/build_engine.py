@@ -33,6 +33,7 @@ import capabilities as CAP  # noqa: E402
 import checkpoint as CP  # noqa: E402
 import intent_contract as IC  # noqa: E402
 import lane_session as LS  # noqa: E402
+import providers as PR  # noqa: E402
 from policy_guard import PolicyDenied, PolicyGuard, guarded_run, guarded_write_text  # noqa: E402
 
 
@@ -887,6 +888,241 @@ def apply_worker_artifact(
     return {"session": session, "written": written}
 
 
+# ---------------------------------------------------------------------------
+# Provider path: a model proposes, SI parses, PolicyGuard decides, then an
+# adapter may run. A provider response is never authorization and never
+# evidence. Nothing below shortcuts apply_worker_artifact or verify_task.
+# ---------------------------------------------------------------------------
+def build_provider_request(session: dict[str, Any], task_id: str, *, role: str = "worker") -> dict[str, Any]:
+    """Lane-scoped request. Only what this task needs leaves SI."""
+    task = session["queue"].get(task_id)
+    if not task:
+        raise EngineError("task not found")
+    intent = session.get("activeIntent") or {}
+    packet = make_worker_packet(session_id=session["sessionId"], task_id=task_id)
+    return PR.make_request(
+        session_id=session["sessionId"],
+        task_id=task_id,
+        original_intent=str(session.get("objective") or ""),
+        current_intent=str(intent.get("product_intent") or session.get("objective") or ""),
+        constraints=[str(v) for v in intent.get("constraints", [])],
+        prohibitions=[
+            *[str(v) for v in intent.get("prohibitions", [])],
+            *packet["permissions"]["prohibitedActions"],
+        ],
+        acceptance_criteria=[str(v) for v in task.get("acceptanceRefs", [])],
+        lane=str(task.get("metadata", {}).get("kind") or "worker"),
+        task=packet["task"],
+        sanitized_context=packet["contextBundle"],
+        prior_decisions=[
+            {"decision": d.get("decision"), "reason": d.get("reason"), "constraint": d.get("relevantConstraint")}
+            for d in session.get("policyDecisions", [])[-10:]
+        ],
+        evidence_summary={
+            "confirmedFacts": len(session.get("knownFacts", [])),
+            "artifacts": len(session.get("artifacts", [])),
+            "verifications": len(session.get("verifications", [])),
+            "verifiedAdapters": [a["adapterId"] for a in packet["verifiedAdapters"]],
+        },
+        role=role,
+    )
+
+
+def _record_provider_run(session: dict[str, Any], response: dict[str, Any], *, task_id: str, role: str) -> dict[str, Any]:
+    """Persist provenance so council independence can be graded truthfully."""
+    provider = response.get("provider", {})
+    run = {
+        "runId": f"providerrun-{uuid.uuid4().hex[:12]}",
+        "timestamp": _now(),
+        "taskId": task_id,
+        "role": role,
+        "providerId": provider.get("providerId"),
+        "model": provider.get("model"),
+        "surface": provider.get("surface"),
+        "contextId": provider.get("contextId"),
+        "inferenceLocation": response.get("transport", {}).get("inferenceLocation"),
+        "reasoningSummary": response.get("reasoningSummary", "")[:1000],
+        "proposedActionCount": len(response.get("proposedActions", [])),
+        "proposedFileCount": len(response.get("files", {})),
+        "blockers": response.get("blockers", []),
+        "uncertainty": response.get("uncertainty", {}),
+        "authorization": "none",
+        "authorized_checkpoint_id": session.get("authorizedCheckpointId"),
+        "authorized_intent_hash": session.get("authorizedIntentHash"),
+    }
+    session.setdefault("providerRuns", []).append(run)
+    LS.record_event(
+        session,
+        "provider.proposal_received",
+        {k: run[k] for k in ("runId", "providerId", "model", "contextId", "role", "proposedActionCount")},
+        actor="provider",
+    )
+    return run
+
+
+def _proposed_action_to_policy_action(action: dict[str, Any], workspace: Path) -> dict[str, Any]:
+    """Translate a provider's proposal into a concrete action for PolicyGuard.
+
+    Anything SI cannot translate unambiguously becomes an unknown kind, which
+    PolicyGuard denies by default.
+    """
+    kind = str(action.get("kind") or "")
+    if kind == "filesystem.write":
+        # Resolve relative to the workspace; refuse absolute or escaping paths.
+        raw = str(action.get("path") or "")
+        return {"kind": kind, "path": str((workspace / _safe_relative(raw)).resolve())}
+    if kind == "process.run":
+        argv, cwd = _normalize_command(action, workspace)
+        return {"kind": kind, "argv": argv, "cwd": str(cwd)}
+    return {"kind": kind or "unknown", "proposal": action}
+
+
+def evaluate_proposed_actions(
+    session: dict[str, Any],
+    task_id: str,
+    actions: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Run every proposed action through PolicyGuard before any adapter exists."""
+    guard = _guard(session)
+    workspace = Path(session["workspace"]).resolve()
+    allowed: list[dict[str, Any]] = []
+    denied: list[dict[str, Any]] = []
+    for action in actions:
+        try:
+            concrete = _proposed_action_to_policy_action(action, workspace)
+        except (EngineError, ValueError) as exc:
+            concrete = {"kind": "unresolvable", "proposal": action, "reason": str(exc)}
+        decision = guard.authorize(session_id=session["sessionId"], task_id=task_id, action=concrete)
+        decision = dict(decision)
+        decision["proposedBy"] = "provider"
+        decision["authorized_checkpoint_id"] = session.get("authorizedCheckpointId")
+        decision["authorized_intent_hash"] = session.get("authorizedIntentHash")
+        LS.record_policy_decision(session, decision)
+        (allowed if decision["allowed"] else denied).append(decision)
+    return {"allowed": allowed, "denied": denied}
+
+
+def provider_propose(
+    *,
+    session_id: str,
+    task_id: str,
+    provider_id: str,
+    role: str = "worker",
+    timeout: int = PR.DEFAULT_TIMEOUT_SECONDS,
+) -> dict[str, Any]:
+    """Ask a provider for a proposal and screen every proposed action.
+
+    Returns the proposal plus PolicyGuard decisions. Nothing has executed.
+    """
+    session = LS.load_session(session_id)
+    if not session:
+        raise EngineError("session not found")
+    try:
+        CP.require_authorized_checkpoint(session)
+        CP.assert_binding(session, session["queue"].get(task_id) or {})
+    except CP.CheckpointError as exc:
+        raise EngineError(str(exc)) from exc
+    task = session["queue"].get(task_id)
+    if not task:
+        raise EngineError("task not found")
+    validate_task_against_active_intent(task, session.get("activeIntent") or {})
+
+    request = build_provider_request(session, task_id, role=role)
+    provider = PR.get_provider(provider_id)
+    health = provider.health_check()
+    if not health["ready"]:
+        session = LS.load_session(session_id) or session
+        LS.record_event(
+            session,
+            "provider.unavailable",
+            {"providerId": provider.id, "status": health["status"], "detail": health["detail"]},
+        )
+        LS.save_session(session)
+        return {"session": session, "health": health, "response": None, "policy": {"allowed": [], "denied": []}}
+
+    response = provider.run(request, timeout=timeout)
+    # make_worker_packet saved an event; reload so nothing is lost.
+    session = LS.load_session(session_id) or session
+    run = _record_provider_run(session, response, task_id=task_id, role=role)
+    policy = evaluate_proposed_actions(session, task_id, response.get("proposedActions", []))
+    LS.save_session(session)
+    return {"session": session, "health": health, "response": response, "policy": policy, "providerRun": run}
+
+
+def provider_build(
+    *,
+    session_id: str,
+    task_id: str,
+    provider_id: str,
+    timeout: int = PR.DEFAULT_TIMEOUT_SECONDS,
+) -> dict[str, Any]:
+    """Full path: propose → parse → PolicyGuard → adapter → evidence.
+
+    A single denied action stops the whole apply. Files are written only through
+    ``apply_worker_artifact``, which re-runs PolicyGuard per file.
+    """
+    proposal = provider_propose(
+        session_id=session_id, task_id=task_id, provider_id=provider_id, timeout=timeout
+    )
+    response = proposal["response"]
+    if response is None:
+        return {**proposal, "applied": None, "code": "provider_unavailable"}
+    if proposal["policy"]["denied"]:
+        return {**proposal, "applied": None, "code": "policy_denied"}
+    files = response.get("files") or {}
+    if not files:
+        return {**proposal, "applied": None, "code": "worker_input_required"}
+    provider_meta = response.get("provider", {})
+    artifact = {
+        "producer": {
+            "adapterId": f"provider:{provider_meta.get('providerId')}",
+            "surface": str(provider_meta.get("surface") or "unknown"),
+            "generatedAt": response.get("createdAt") or _now(),
+        },
+        "files": files,
+    }
+    applied = apply_worker_artifact(session_id=session_id, task_id=task_id, artifact=artifact)
+    return {**proposal, "session": applied["session"], "applied": applied["written"], "code": "applied"}
+
+
+def council_passes(
+    *,
+    session_id: str,
+    task_id: str,
+    provider_id: str,
+    roles: tuple[str, ...] = ("worker", "objector", "aligner"),
+    timeout: int = PR.DEFAULT_TIMEOUT_SECONDS,
+) -> dict[str, Any]:
+    """Sequential council passes over one or more providers.
+
+    Labeling is delegated to ``providers.council_labeling`` so repeated passes
+    over a single provider can never be presented as independent consensus.
+    """
+    runs: list[dict[str, Any]] = []
+    proposals: list[dict[str, Any]] = []
+    for role in roles:
+        proposal = provider_propose(
+            session_id=session_id, task_id=task_id, provider_id=provider_id, role=role, timeout=timeout
+        )
+        if proposal.get("providerRun"):
+            runs.append(proposal["providerRun"])
+        proposals.append(
+            {
+                "role": role,
+                "status": proposal["health"]["status"],
+                "reasoningSummary": (proposal["response"] or {}).get("reasoningSummary", ""),
+                "blockers": (proposal["response"] or {}).get("blockers", []),
+                "deniedActions": len(proposal["policy"]["denied"]),
+            }
+        )
+    labeling = PR.council_labeling(runs)
+    session = LS.load_session(session_id)
+    if session:
+        LS.record_event(session, "council.passes_completed", labeling)
+        LS.save_session(session)
+    return {"labeling": labeling, "passes": proposals}
+
+
 def _normalize_command(command: dict[str, Any], workspace: Path) -> tuple[list[str], Path]:
     argv = command.get("argv")
     if not isinstance(argv, list) or not argv or not all(isinstance(v, str) for v in argv):
@@ -1289,6 +1525,100 @@ def cmd_plan(args: argparse.Namespace) -> int:
     return cmd_start(Compat())
 
 
+def cmd_provider_health(args: argparse.Namespace) -> int:
+    try:
+        if args.provider:
+            print(json.dumps(PR.get_provider(args.provider).health_check(), indent=2))
+        else:
+            print(json.dumps({"providers": PR.health_all()}, indent=2))
+    except PR.ProviderError as exc:
+        print(json.dumps({"error": str(exc), "code": "unknown_provider"}))
+        return 2
+    return 0
+
+
+def _provider_payload(result: dict[str, Any]) -> dict[str, Any]:
+    response = result.get("response") or {}
+    return {
+        "sessionId": result["session"]["sessionId"],
+        "health": result["health"],
+        "provider": response.get("provider"),
+        "reasoningSummary": response.get("reasoningSummary", ""),
+        "proposedActions": response.get("proposedActions", []),
+        "proposedFiles": sorted((response.get("files") or {}).keys()),
+        "blockers": response.get("blockers", []),
+        "requiredEvidence": response.get("requiredEvidence", []),
+        "uncertainty": response.get("uncertainty", {}),
+        "verificationRecommendations": response.get("verificationRecommendations", []),
+        "policyDecisions": {
+            "allowed": result["policy"]["allowed"],
+            "denied": result["policy"]["denied"],
+        },
+        "transport": response.get("transport", {}),
+        "authorization": "none; PolicyGuard decides and no adapter has run",
+    }
+
+
+def cmd_propose(args: argparse.Namespace) -> int:
+    try:
+        result = provider_propose(
+            session_id=args.session,
+            task_id=args.task,
+            provider_id=args.provider,
+            role=args.role,
+            timeout=args.timeout,
+        )
+    except PR.ProviderError as exc:
+        print(json.dumps({"error": str(exc), "code": "provider_error"}))
+        return 2
+    except (EngineError, ValueError, OSError) as exc:
+        print(json.dumps({"error": str(exc), "code": "propose_failed"}))
+        return 2
+    payload = _provider_payload(result)
+    print(json.dumps(payload, indent=2))
+    return 3 if payload["policyDecisions"]["denied"] else 0
+
+
+def cmd_provider_build(args: argparse.Namespace) -> int:
+    try:
+        result = provider_build(
+            session_id=args.session,
+            task_id=args.task,
+            provider_id=args.provider,
+            timeout=args.timeout,
+        )
+    except PolicyDenied as exc:
+        print(json.dumps({"error": str(exc), "decision": exc.decision, "code": "policy_denied"}, indent=2))
+        return 3
+    except PR.ProviderError as exc:
+        print(json.dumps({"error": str(exc), "code": "provider_error"}))
+        return 2
+    except (EngineError, ValueError, OSError) as exc:
+        print(json.dumps({"error": str(exc), "code": "provider_build_failed"}))
+        return 2
+    payload = {**_provider_payload(result), "code": result["code"], "written": result.get("applied")}
+    print(json.dumps(payload, indent=2))
+    return 0 if result["code"] == "applied" else 3
+
+
+def cmd_council(args: argparse.Namespace) -> int:
+    try:
+        result = council_passes(
+            session_id=args.session,
+            task_id=args.task,
+            provider_id=args.provider,
+            timeout=args.timeout,
+        )
+    except PR.ProviderError as exc:
+        print(json.dumps({"error": str(exc), "code": "provider_error"}))
+        return 2
+    except (EngineError, ValueError, OSError) as exc:
+        print(json.dumps({"error": str(exc), "code": "council_failed"}))
+        return 2
+    print(json.dumps(result, indent=2))
+    return 0
+
+
 def cmd_build(args: argparse.Namespace) -> int:
     session = LS.load_session(args.session)
     if not session:
@@ -1298,6 +1628,16 @@ def cmd_build(args: argparse.Namespace) -> int:
     if not task:
         print(json.dumps({"error": "no ready worker task", "code": "no_ready_task"}))
         return 4
+    provider_id = getattr(args, "provider", None)
+    if provider_id and provider_id != "manual" and not args.artifact:
+        return cmd_provider_build(
+            argparse.Namespace(
+                session=args.session,
+                task=task["taskId"],
+                provider=provider_id,
+                timeout=getattr(args, "timeout", PR.DEFAULT_TIMEOUT_SECONDS),
+            )
+        )
     if not args.artifact:
         packet = make_worker_packet(session_id=session["sessionId"], task_id=task["taskId"])
         print(
@@ -1315,11 +1655,11 @@ def cmd_build(args: argparse.Namespace) -> int:
             )
         )
         return 3
-    class ApplyCompat:
-        session = args.session
-        task = task["taskId"]
-        artifact = args.artifact
-    return cmd_apply(ApplyCompat())
+    # A class body cannot read an enclosing local it also assigns (LOAD_NAME, not
+    # LOAD_CLASSDEREF), so `task = task["taskId"]` raised NameError here.
+    return cmd_apply(
+        argparse.Namespace(session=args.session, task=task["taskId"], artifact=args.artifact)
+    )
 
 
 def main() -> int:
@@ -1418,7 +1758,35 @@ def main() -> int:
     build = sub.add_parser("build")
     build.add_argument("--session", required=True)
     build.add_argument("--artifact")
+    build.add_argument("--provider", choices=PR.PROVIDER_IDS, help="omit or 'manual' for the packet handoff path")
+    build.add_argument("--timeout", type=int, default=PR.DEFAULT_TIMEOUT_SECONDS)
     build.set_defaults(func=cmd_build)
+
+    provider_health = sub.add_parser("provider-health", help="Structured readiness; never claims local hosted inference")
+    provider_health.add_argument("--provider", choices=PR.PROVIDER_IDS)
+    provider_health.set_defaults(func=cmd_provider_health)
+
+    propose = sub.add_parser("propose", help="Ask a provider for a proposal and screen it through PolicyGuard")
+    propose.add_argument("--session", required=True)
+    propose.add_argument("--task", required=True)
+    propose.add_argument("--provider", required=True, choices=PR.PROVIDER_IDS)
+    propose.add_argument("--role", default="worker", choices=("worker", "objector", "aligner", "orchestrator"))
+    propose.add_argument("--timeout", type=int, default=PR.DEFAULT_TIMEOUT_SECONDS)
+    propose.set_defaults(func=cmd_propose)
+
+    provider_build = sub.add_parser("provider-build", help="propose → PolicyGuard → adapter → evidence")
+    provider_build.add_argument("--session", required=True)
+    provider_build.add_argument("--task", required=True)
+    provider_build.add_argument("--provider", required=True, choices=PR.PROVIDER_IDS)
+    provider_build.add_argument("--timeout", type=int, default=PR.DEFAULT_TIMEOUT_SECONDS)
+    provider_build.set_defaults(func=cmd_provider_build)
+
+    council = sub.add_parser("council", help="Sequential council passes with honest independence labeling")
+    council.add_argument("--session", required=True)
+    council.add_argument("--task", required=True)
+    council.add_argument("--provider", required=True, choices=PR.PROVIDER_IDS)
+    council.add_argument("--timeout", type=int, default=PR.DEFAULT_TIMEOUT_SECONDS)
+    council.set_defaults(func=cmd_council)
 
     args = parser.parse_args()
     return int(args.func(args))
