@@ -1,85 +1,54 @@
 {
   "schemaVersion": "si.progress-checkpoint.v1",
-  "checkpointId": "progress-20260907T174654Z-fb263391",
-  "createdAt": "2026-09-07T17:49:27.503832+00:00",
-  "outcome": "SI connector-evidence correction is implemented, validated, and published on PR 50; this checkpoint captures the candidate before its ordinary merge and saved-installation refresh.",
-  "scope": [
-    "Canonical SI evidence rule, one semantic regression, generated projections, and existing refresh pins only."
-  ],
-  "prohibitions": [
-    "No device/account/configuration changes, new edition, release-number change, protection bypass, or force push."
-  ],
+  "checkpointId": "progress-20261128T210414Z-ec98e62f",
+  "createdAt": "2026-11-28T21:04:14.833444+00:00",
+  "outcome": "Repair SI continuation so newer applicable saved work is not skipped",
+  "scope": [],
+  "prohibitions": [],
   "progress": {
     "completedVerified": [
-      "Connector status is bound to endpoint identity, observed reachability, and observation time; physical device power/network state and failure causes are not inferred.",
-      "Canonical source routing preserves its existing owners within the ChatGPT 1200-word entrypoint ceiling; native and ChatGPT projections are regenerated.",
-      "Published source 1874a87756461e24b9d53aa466c49e420411933f contains corrected skill tree 7aa94ad3cbd84221e91bd8b542c3260abf19ed63. Published refresh utility bd6a42832557a4b508a2f38de79c56950eccb0c1 names that exact source and tree; the loader pins that utility and its SHA256."
+      "All 15 focused tests pass, including malformed and invalid UTF-8 records; ChatGPT adapter verification passes for 60 files"
     ],
-    "changedUnverified": [
-      "Public plugin directory and outside-client installations remain unverified. The registered remote-computer connector route is unavailable; physical PC state and endpoint-to-current-PC mapping are unknown to the tools.",
-      "A semantic regression is declared; the full repeated cross-client behavior suite remains not_run."
-    ],
+    "changedUnverified": [],
     "proof": [
-      "Local release doctor passes with 117 files; behavioral case schema passes with 14 cases; ChatGPT adapter check passes with 59 files and one entrypoint; seven native-pointer checks pass.",
-      "One independent scenario response retracted the physical-PC claim, separated the fresh retrieval from last seen, left identity and cause unknown, and asked for endpoint confirmation. This is a limited scenario check, not full-suite evidence.",
-      "All 19 focused refresh utility and verified-loader tests pass after pinning the corrected published source and utility identities."
+      "Before fix the exact newer-local regression returned Old action; after fix it returns the current action",
+      "python -m unittest discover -s skills/selective-intelligence/tests -p test_progress_checkpoint.py -q: 15 passed",
+      "python tools/test_chatgpt_adapter.py: pass, 60 files"
     ],
-    "externalEffects": [
-      "Source and utility commits are published to fix/connector-observation-scope through the authorized GitHub connector; PR 50 is open. No force, protection change, or admin bypass was used."
-    ],
+    "externalEffects": [],
     "doNotRepeat": [
-      "Do not repeat the already-granted ordinary source push-and-merge approval or claim source integration updates the public plugin directory."
+      "Do not rebuild the already merged Infinity and LISA foundation repairs or merge unrelated SI temporal PR 68"
     ],
-    "nextSafeAction": "Check PR 50 and current main to establish whether this candidate is integrated; merge ordinarily under existing authorization if still pending. Then verify the exact governing tree and refresh the reachable saved installation. Public-directory publication and unavailable outside-client routes remain separate."
+    "nextSafeAction": "Publish the verified candidate, integrate it normally, and update the installed SI helper"
   },
   "repository": {
     "root": ".",
     "rootKind": "repository_relative",
-    "branch": "fix/connector-observation-scope",
-    "headBefore": "bd6a42832557a4b508a2f38de79c56950eccb0c1",
+    "branch": "fix/resume-current-checkpoint-20261128",
+    "headBefore": "237f612fd3043b93740f11e2dfc055382d549ad8",
     "checkpointCommit": "containing_commit",
     "pushRequested": false,
     "pushRemote": null,
     "protectedBranchAuthorized": false,
     "selectedStatusBefore": [
       " M adapters/chatgpt/metadata/chatgpt-adapter.json",
-      " M adapters/chatgpt/selective-intelligence/SKILL.md",
-      " M adapters/chatgpt/selective-intelligence/references/evidence-and-completion.md",
-      " M skills/selective-intelligence/AI-GUIDE.md",
-      " M skills/selective-intelligence/SKILL.md",
-      " M skills/selective-intelligence/evals/behavior-cases.json",
-      " M skills/selective-intelligence/references/evidence-and-completion.md"
+      " M adapters/chatgpt/selective-intelligence/references/durable-progress-and-recovery.md",
+      " M adapters/chatgpt/selective-intelligence/scripts/progress_checkpoint.py"
     ],
-    "unrelatedChangeCountExcluded": 1
+    "unrelatedChangeCountExcluded": 0
   },
   "savedFiles": [
     {
-      "path": "skills/selective-intelligence/SKILL.md",
-      "sha256": "e136aa94184f7f0823d823525714a392d874ad8d8f23f17ab726cd65b714a60d"
+      "path": "adapters/chatgpt/selective-intelligence/scripts/progress_checkpoint.py",
+      "sha256": "863a0243ea0bb3f79377ec1f500cccb5722c19de2e78fa3dfba739420f5be228"
     },
     {
-      "path": "skills/selective-intelligence/AI-GUIDE.md",
-      "sha256": "8b729836b9277204dda880bfdf2303bbe2e6d218a696eca490d5216e956b19b7"
-    },
-    {
-      "path": "skills/selective-intelligence/references/evidence-and-completion.md",
-      "sha256": "f05424d0e1b8c68624aab05d3e03361e312a08a92bc3b3338b86e29a1971569f"
-    },
-    {
-      "path": "skills/selective-intelligence/evals/behavior-cases.json",
-      "sha256": "08faf0f170088b4c8323641b0020fcb0103585480ab6e0b3d4fef895a9e38c39"
-    },
-    {
-      "path": "adapters/chatgpt/selective-intelligence/SKILL.md",
-      "sha256": "a698efcdd76129cb561d606ddd2f96b08ea3b611177ca92899d13ee347ab0c22"
-    },
-    {
-      "path": "adapters/chatgpt/selective-intelligence/references/evidence-and-completion.md",
-      "sha256": "f05424d0e1b8c68624aab05d3e03361e312a08a92bc3b3338b86e29a1971569f"
+      "path": "adapters/chatgpt/selective-intelligence/references/durable-progress-and-recovery.md",
+      "sha256": "00d48a7f4942fec4a3110463efb134c11012d471a671747791c0ddff3ac21863"
     },
     {
       "path": "adapters/chatgpt/metadata/chatgpt-adapter.json",
-      "sha256": "7cd4a2588f357c4389aa9d774e885dc44924fef8c76b7fec1e596a65d900d220"
+      "sha256": "487c6cd96a126be0258af6bc3404ff5706f598a6f90c47312959790f2dcc6e11"
     }
   ],
   "privacyBoundary": "bounded summaries and selected file identities only; absolute paths, unrelated file names, raw prompts, and secrets are excluded"

@@ -107,7 +107,7 @@ If a run may end before the objective does, the checkpoint must include branch a
 
 ## Resume protocol
 
-1. Load the latest durable checkpoint.
+1. Load checkpoint status. It compares the committed record with newer local progress in the current branch and revision. A selected private record is local progress, not proof of a commit or remote preservation. Inspect rejected candidates; a conflict or unavailable result requires reconciliation, not a fresh project audit.
 2. Inspect actual repository and external state.
 3. Compare expected and observed branch, revision, files, tests, and effects.
 4. Classify the checkpoint as current, interrupted, superseded, conflicting, or reconciled.
