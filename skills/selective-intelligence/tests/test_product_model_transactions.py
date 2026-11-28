@@ -7,6 +7,7 @@ No live model, external IDE or production product is exercised.
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -102,10 +103,45 @@ class TransactionTests(unittest.TestCase):
         target = self.workspace / "first.txt"
         target.write_text("old")
         target.chmod(0o640)
+        supported_mode = target.stat().st_mode & 0o777
         self.apply()
-        self.assertEqual(target.stat().st_mode & 0o777, 0o640)
+        self.assertEqual(target.stat().st_mode & 0o777, supported_mode)
         self.assertEqual(target.read_text(), "new first")
         self.assertEqual(sorted(p.name for p in self.workspace.iterdir()), ["first.txt", "second.txt"])
+
+    def test_approved_artifacts_preserve_utf8_bytes_with_windows_newlines(self):
+        files = {
+            "lf.txt": "first\nsecond\n",
+            "crlf.txt": "first\r\nsecond\r\n",
+            "mixed.txt": "first\nsecond\r\nthird\r",
+            "unicode.txt": "café ☕\n漢字 🧠\r\n",
+        }
+        original_write = Path.write_text
+
+        def windows_text_write(path, data, encoding=None, errors=None, newline=None):
+            # Emulate Windows' default text translation on every test platform.
+            return original_write(
+                path, data, encoding=encoding, errors=errors,
+                newline="\r\n" if newline is None else newline,
+            )
+
+        with mock.patch.object(Path, "write_text", windows_text_write):
+            result = self.apply(files)
+
+        current = LS.load_session(self.sid)
+        artifacts = {item["relativePath"]: item for item in result["written"]}
+        self.assertEqual(set(artifacts), set(files))
+        self.assertEqual(current["queue"][self.tid]["status"], "verifying")
+        for relative, content in files.items():
+            with self.subTest(relative=relative):
+                expected = content.encode("utf-8")
+                self.assertEqual((self.workspace / relative).read_bytes(), expected)
+                artifact = artifacts[relative]
+                self.assertEqual(artifact["bytes"], len(expected))
+                self.assertEqual(artifact["sha256"], hashlib.sha256(expected).hexdigest())
+                self.assertEqual(artifact["authorized_checkpoint_id"], self.session["authorizedCheckpointId"])
+                self.assertEqual(artifact["authorized_intent_hash"], self.session["authorizedIntentHash"])
+                self.assertIn(artifact, current["artifacts"])
 
     def test_correction_during_apply_is_saved_after_the_cooperative_batch(self):
         entered = threading.Event()
