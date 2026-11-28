@@ -98,7 +98,7 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
 def _read_json(path: Path, schema: str) -> dict[str, Any]:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ProgressCheckpointError(f"state is unreadable: {exc}") from exc
     if not isinstance(payload, dict) or payload.get("schemaVersion") != schema:
         raise ProgressCheckpointError("state has an unsupported schema")
@@ -356,27 +356,104 @@ def save_checkpoint(
     return operation
 
 
+def _select_checkpoint(
+    project_root: Path, *, in_repository: bool,
+    branch: str | None, head: str | None,
+) -> tuple[dict[str, Any] | None, dict[str, Any]]:
+    tracked_relative = ".selective-intelligence/progress/latest.json"
+    tracked = project_root / tracked_relative
+    private = _private_root(project_root, "progress") / "latest.json"
+    locations = [("tracked", tracked), ("private", private)] if in_repository else [("private", private)]
+    candidates: list[dict[str, Any]] = []
+    eligible: list[tuple[datetime, str, dict[str, Any]]] = []
+    for source, path in locations:
+        if not path.exists() and not path.is_symlink():
+            continue
+        summary: dict[str, Any] = {"source": source, "status": "rejected"}
+        candidates.append(summary)
+        try:
+            if path.is_symlink():
+                raise ProgressCheckpointError("checkpoint is a symbolic link")
+            if source == "tracked":
+                _safe_paths(project_root, [tracked_relative])
+            record = _read_json(path, PROGRESS_SCHEMA)
+            summary["checkpointId"] = record.get("checkpointId")
+            if not isinstance(record.get("checkpointId"), str) or not record["checkpointId"].strip():
+                raise ProgressCheckpointError("checkpoint has no usable identifier")
+            progress = record.get("progress")
+            if not isinstance(progress, dict):
+                raise ProgressCheckpointError("checkpoint has no progress object")
+            next_action = progress.get("nextSafeAction")
+            if not isinstance(next_action, str) or not next_action.strip():
+                raise ProgressCheckpointError("checkpoint has no usable next action")
+            timestamp = record.get("createdAt")
+            if not isinstance(timestamp, str):
+                raise ProgressCheckpointError("checkpoint has no creation timestamp")
+            try:
+                created = datetime.fromisoformat(timestamp)
+            except ValueError as exc:
+                raise ProgressCheckpointError("checkpoint creation timestamp is invalid") from exc
+            if created.tzinfo is None or created.utcoffset() is None:
+                raise ProgressCheckpointError("checkpoint creation timestamp has no timezone")
+
+            # A committed checkpoint belongs to the checked-out tree, even after
+            # merging its task branch. Its headBefore is deliberately the parent
+            # of the containing commit, not the current HEAD.
+            committed = False
+            if in_repository and source == "tracked":
+                original = _git_value(project_root, "show", f"HEAD:{tracked_relative}")
+                if original:
+                    try:
+                        committed = json.loads(original) == record
+                    except json.JSONDecodeError:
+                        pass
+            if in_repository and not committed:
+                repository = record.get("repository")
+                if not isinstance(repository, dict):
+                    raise ProgressCheckpointError("local checkpoint has no repository context")
+                if repository.get("branch") != branch:
+                    raise ProgressCheckpointError("local checkpoint belongs to a different branch")
+                if repository.get("headBefore") != head:
+                    raise ProgressCheckpointError("local checkpoint belongs to a different revision; reconcile it before resuming")
+            summary.update(status="eligible", createdAt=timestamp, committed=committed)
+            eligible.append((created.astimezone(UTC), source, record))
+        except ProgressCheckpointError as exc:
+            summary["reason"] = str(exc)
+
+    selection: dict[str, Any] = {
+        "status": "none" if not candidates else "unavailable",
+        "source": None,
+        "candidates": candidates,
+    }
+    if not eligible:
+        return None, selection
+    newest = max(item[0] for item in eligible)
+    latest = [item for item in eligible if item[0] == newest]
+    if any(item[2] != latest[0][2] for item in latest[1:]):
+        selection.update(status="conflict", reason="different checkpoints have the same creation time; reconcile their next actions")
+        return None, selection
+    _, source, checkpoint = latest[0]
+    selection.update(status="selected", source=source)
+    return checkpoint, selection
+
+
 def checkpoint_status(root: Path) -> dict[str, Any]:
     root = root.resolve()
     repo_root = _git_root(root)
     project_root = repo_root or root
-    tracked = project_root / ".selective-intelligence/progress/latest.json"
-    private = _private_root(project_root, "progress") / "latest.json"
-    latest = tracked if tracked.is_file() else private
+    branch = _git_value(project_root, "rev-parse", "--abbrev-ref", "HEAD") if repo_root else None
+    head = _git_value(project_root, "rev-parse", "HEAD") if repo_root else None
+    checkpoint, selection = _select_checkpoint(
+        project_root, in_repository=repo_root is not None,
+        branch=None if branch == "HEAD" else branch, head=head,
+    )
     return {
         "schemaVersion": "si.progress-checkpoint-status.v1",
         "projectRoot": str(project_root),
-        "latestCheckpoint": (
-            _read_json(latest, PROGRESS_SCHEMA) if latest.is_file() else None
-        ),
-        "currentBranch": (
-            _git_value(project_root, "rev-parse", "--abbrev-ref", "HEAD")
-            if repo_root
-            else None
-        ),
-        "currentHead": (
-            _git_value(project_root, "rev-parse", "HEAD") if repo_root else None
-        ),
+        "latestCheckpoint": checkpoint,
+        "checkpointSelection": selection,
+        "currentBranch": branch,
+        "currentHead": head,
         "workingTree": _git_status(project_root) if repo_root else [],
     }
 

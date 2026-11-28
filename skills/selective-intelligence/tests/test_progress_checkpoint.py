@@ -29,6 +29,114 @@ class ProgressCheckpointTests(unittest.TestCase):
         subprocess.run(["git", "commit", "-m", "baseline"], cwd=root, check=True, capture_output=True)
         return root
 
+    def save_at(self, root, timestamp, action, *, commit=False):
+        with patch.object(progress_checkpoint, "_now", return_value=timestamp):
+            return progress_checkpoint.save_checkpoint(
+                root=root, outcome="Continue the existing repair",
+                next_safe_action=action, commit=commit,
+            )
+
+    def test_resume_uses_newer_local_progress_after_committed_checkpoint(self):
+        with tempfile.TemporaryDirectory(prefix="si-resume-local-") as temporary:
+            root = self.make_repository(Path(temporary))
+            self.save_at(root, "2026-01-01T10:00:00+00:00", "Old action", commit=True)
+            self.save_at(root, "2026-01-01T11:00:00+00:00", "Continue the uncommitted repair")
+            status = progress_checkpoint.checkpoint_status(root)
+            self.assertEqual(status["latestCheckpoint"]["progress"]["nextSafeAction"],
+                             "Continue the uncommitted repair")
+            self.assertEqual(status["checkpointSelection"]["source"], "private")
+
+    def test_resume_keeps_newer_committed_progress_and_compares_timezones(self):
+        with tempfile.TemporaryDirectory(prefix="si-resume-committed-") as temporary:
+            root = self.make_repository(Path(temporary))
+            self.save_at(root, "2026-01-01T10:00:00+00:00", "First action", commit=True)
+            self.save_at(root, "2026-01-01T04:30:00-06:00", "New local action")
+            status = progress_checkpoint.checkpoint_status(root)
+            self.assertEqual(status["latestCheckpoint"]["progress"]["nextSafeAction"], "New local action")
+            saved = self.save_at(root, "2026-01-01T11:00:00+00:00", "Continue after commit", commit=True)
+            status = progress_checkpoint.checkpoint_status(root)
+            self.assertEqual(status["latestCheckpoint"]["checkpointId"], saved["checkpointId"])
+            self.assertEqual(status["checkpointSelection"]["source"], "tracked")
+            self.assertNotEqual(status["latestCheckpoint"]["repository"]["headBefore"], status["currentHead"])
+
+    def test_resume_does_not_select_private_work_from_another_checkout_context(self):
+        for context in ("other_branch", "detached_head", "advanced_head"):
+            with self.subTest(context=context), tempfile.TemporaryDirectory(prefix="si-resume-context-") as temporary:
+                root = self.make_repository(Path(temporary))
+                saved = self.save_at(root, "2026-01-01T10:00:00+00:00", "Committed action", commit=True)
+                self.save_at(root, "2026-01-01T11:00:00+00:00", "Branch-local action")
+                args = {
+                    "other_branch": ["switch", "-c", "task/other"],
+                    "detached_head": ["checkout", "--detach"],
+                    "advanced_head": ["commit", "--allow-empty", "-m", "Later revision"],
+                }[context]
+                subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+                status = progress_checkpoint.checkpoint_status(root)
+                self.assertEqual(status["latestCheckpoint"]["checkpointId"], saved["checkpointId"])
+                candidates = status["checkpointSelection"]["candidates"]
+                self.assertTrue(any(c["source"] == "private" and c["status"] == "rejected" for c in candidates))
+
+    def test_resume_reports_conflicting_equal_time_checkpoints(self):
+        with tempfile.TemporaryDirectory(prefix="si-resume-conflict-") as temporary:
+            root = self.make_repository(Path(temporary))
+            self.save_at(root, "2026-01-01T10:00:00+00:00", "Committed action", commit=True)
+            self.save_at(root, "2026-01-01T04:00:00-06:00", "Different local action")
+            status = progress_checkpoint.checkpoint_status(root)
+            self.assertIsNone(status["latestCheckpoint"])
+            self.assertEqual(status["checkpointSelection"]["status"], "conflict")
+
+    def test_resume_reports_invalid_local_records_without_hiding_valid_progress(self):
+        for invalid in ("{", "wrong_schema", "naive_time", "missing_progress",
+                        "empty_next_action", "missing_identifier", "invalid_utf8"):
+            with self.subTest(invalid=invalid), tempfile.TemporaryDirectory(prefix="si-resume-invalid-") as temporary:
+                root = self.make_repository(Path(temporary))
+                saved = self.save_at(root, "2026-01-01T10:00:00+00:00", "Committed action", commit=True)
+                self.save_at(root, "2026-01-01T11:00:00+00:00", "New local action")
+                private = root / ".git/selective-intelligence/progress/latest.json"
+                record = json.loads(private.read_text())
+                if invalid == "wrong_schema":
+                    record["schemaVersion"] = "invalid"
+                elif invalid == "naive_time":
+                    record["createdAt"] = "2026-01-01T11:00:00"
+                elif invalid == "missing_progress":
+                    del record["progress"]
+                elif invalid == "empty_next_action":
+                    record["progress"]["nextSafeAction"] = " "
+                elif invalid == "missing_identifier":
+                    del record["checkpointId"]
+                if invalid == "invalid_utf8":
+                    private.write_bytes(b"\xff")
+                else:
+                    private.write_text("{" if invalid == "{" else json.dumps(record))
+                status = progress_checkpoint.checkpoint_status(root)
+                self.assertEqual(status["latestCheckpoint"]["checkpointId"], saved["checkpointId"])
+                self.assertTrue(any(c["status"] == "rejected" for c in status["checkpointSelection"]["candidates"]))
+
+    def test_resume_handles_non_git_project_and_empty_project(self):
+        with tempfile.TemporaryDirectory(prefix="si-resume-no-git-") as temporary:
+            root = Path(temporary)
+            # Some restricted executors place temporary directories inside the
+            # working repository. Keep this non-Git fixture genuinely separate.
+            with patch.dict("os.environ", {"GIT_CEILING_DIRECTORIES": str(root.parent)}):
+                self.assertIsNone(progress_checkpoint.checkpoint_status(root)["latestCheckpoint"])
+                saved = self.save_at(root, "2026-01-01T10:00:00+00:00", "Continue local work")
+                status = progress_checkpoint.checkpoint_status(root)
+            self.assertEqual(status["latestCheckpoint"]["checkpointId"], saved["checkpointId"])
+            self.assertEqual(len(status["checkpointSelection"]["candidates"]), 1)
+
+    def test_resume_rejects_checkpoint_symlink(self):
+        with tempfile.TemporaryDirectory(prefix="si-resume-symlink-") as temporary:
+            root = self.make_repository(Path(temporary) / "repo")
+            saved = self.save_at(root, "2026-01-01T10:00:00+00:00", "Committed action", commit=True)
+            self.save_at(root, "2026-01-01T11:00:00+00:00", "Local action")
+            private = root / ".git/selective-intelligence/progress/latest.json"
+            outside = Path(temporary) / "outside.json"
+            private.replace(outside)
+            private.symlink_to(outside)
+            status = progress_checkpoint.checkpoint_status(root)
+            self.assertEqual(status["latestCheckpoint"]["checkpointId"], saved["checkpointId"])
+            self.assertTrue(any(c["status"] == "rejected" for c in status["checkpointSelection"]["candidates"]))
+
     def test_preserves_unrelated_staged_and_unstaged_work_with_ignored_state(self):
         with tempfile.TemporaryDirectory(prefix="si-progress-selective-") as temporary:
             root = self.make_repository(Path(temporary))
