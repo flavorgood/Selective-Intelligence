@@ -269,7 +269,7 @@
     "current": "https://github.com/infotradescout/Selective-Intelligence/blob/main/skills/selective-intelligence/evals/results-1.0.5.json",
     "cross_client_equivalence_claimed": false,
     "publication_is_not_adoption_proof": true,
-    "source_contract_sha256": "3e3077d5ab2ee0eaf9396fa1aa3db808f836140bdd0263d563df6193f841a9f8"
+    "source_contract_sha256": "65e1f8be5e74af52cb36368010255d44da25dd635b4c22bb2384a0c6316dc23e"
   },
   "companion": {
     "name": "Platynum-47",

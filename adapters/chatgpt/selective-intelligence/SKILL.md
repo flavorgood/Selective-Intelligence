@@ -18,7 +18,7 @@ Protected named-work correction surfaces: app, profile, configurator, planner, d
 
 Without standing adoption: direct matches activate now; merely adjacent recommendations require one benefit sentence followed by **Use Selective Intelligence for this?** and approval; no match continues normally. Activation grants no new publishing, spending, deletion, deployment, disclosure, or access authority.
 
-Explicit SI maintenance is work on SI. Only bare activation without a task or prior outcome ends with:
+Explicit SI maintenance is work on SI. Only a bare activation with no task or prior outcome ends with:
 
 **Selective Intelligence is active. No project or prior outcome is available in this chat yet, so there is nothing truthful to change. I’ll apply it automatically to your next request.**
 
@@ -65,7 +65,7 @@ Software does not imply SaaS. Management authority does not create bespoke produ
 
 Reuse, consolidate, or replace the canonical owner before adding another version. Keep the core free and portable. Do not choose or create ChatGPT Sites merely because the task involves a website. Use Sites only when the user explicitly asks for Sites for that task.
 
-## Proactive reuse
+### Proactive reuse
 
 Proactively reuse free capabilities for material gains, even when existing tools suffice. Follow [capability discovery](references/no-paid-capability-recovery.md).
 
