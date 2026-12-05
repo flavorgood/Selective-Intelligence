@@ -20,7 +20,7 @@
   "behavioral_contract": "source_preserved_not_installed_behavior_proof",
   "source_manifest_sha256": "5cfde221584196f3564e1ee7306695c31004ce0b31592f1923ff54ba24b7c84c",
   "source_file_sha256": {
-    "SKILL.md": "7c8ab45269b3abe0d3a69b2259bed9d1acb1e019442f7547175d739aa70dc094",
+    "SKILL.md": "47151a7b9d1bed67cb7312be608b5bcf520a0765d2884715c0ccdc5ad668fa62",
     "VERSION": "326dd5d8641f399990de42def50ac29eb4c9222601c0a0a3fc3c947dd3bec65d",
     "agents/openai.yaml": "5090139b222271205759e9c1cd34fbe154a0aae91221cb9fea47e7ecaf29e56c",
     "assets/icon.svg": "bbd2fc7be4ae81f8ff16bd26e26eab6d8547ef3ba1d6d7e49ba970c9a28fc77f",
@@ -42,7 +42,7 @@
     "references/human-decision-integrity.md": "42aabbf03a47a25bcb055a06bd94096e1ce306e9c47e29dc3465c2c6b7de45d8",
     "references/intent-intelligence.md": "caf55058d4718c1283faaf4fbda3fc30a043f122a850b9087ab7a6fcc4a08699",
     "references/model-neutral-execution.md": "eddda6efa6330fbcba84626a92380159f9a2c271b7901d608c87800a34ccf956",
-    "references/no-paid-capability-recovery.md": "7385144558ee00e270b4c8e1d0980d27d173a06ccbf5c67c5c2dc939426cade4",
+    "references/no-paid-capability-recovery.md": "08ecab958079535e6a855d45d1239b2ebc87eafbdc6106ec8cad7cc025724e32",
     "references/non-developer-surface.md": "9279e7e90ffab079ecb0de8c127ad1e9c04f07d65bc2361cdbf2f8bc4c6e7894",
     "references/operational-safety-gates.md": "f3284e72590c3f32655dec410591085bb02421e7a70c779f4c2fe17bdc17cfa0",
     "references/permissions-and-budgets.md": "774093fa7b4814ca148f20454134282840f431e6ad41aaf17fa405c00b5c1567",
@@ -82,7 +82,7 @@
     "subskills/si-worker/SKILL.md": "d53d69ba98c734aa6e035a119e42cbf3b353fd9652c7d40d8937412415a0c1bc"
   },
   "projected_file_sha256": {
-    "SKILL.md": "e2d5b84aeb636c641ecd77c81b8fb9bc8e0647d5f2c66d9f912ae12664f1385a",
+    "SKILL.md": "a6146dad2509bc5913cc6c5db449776a677b514a2a5d4c80d7441975bea23d92",
     "VERSION": "326dd5d8641f399990de42def50ac29eb4c9222601c0a0a3fc3c947dd3bec65d",
     "agents/openai.yaml": "5090139b222271205759e9c1cd34fbe154a0aae91221cb9fea47e7ecaf29e56c",
     "assets/icon.svg": "bbd2fc7be4ae81f8ff16bd26e26eab6d8547ef3ba1d6d7e49ba970c9a28fc77f",
@@ -104,7 +104,7 @@
     "references/human-decision-integrity.md": "42aabbf03a47a25bcb055a06bd94096e1ce306e9c47e29dc3465c2c6b7de45d8",
     "references/intent-intelligence.md": "caf55058d4718c1283faaf4fbda3fc30a043f122a850b9087ab7a6fcc4a08699",
     "references/model-neutral-execution.md": "eddda6efa6330fbcba84626a92380159f9a2c271b7901d608c87800a34ccf956",
-    "references/no-paid-capability-recovery.md": "7385144558ee00e270b4c8e1d0980d27d173a06ccbf5c67c5c2dc939426cade4",
+    "references/no-paid-capability-recovery.md": "08ecab958079535e6a855d45d1239b2ebc87eafbdc6106ec8cad7cc025724e32",
     "references/non-developer-surface.md": "9279e7e90ffab079ecb0de8c127ad1e9c04f07d65bc2361cdbf2f8bc4c6e7894",
     "references/operational-safety-gates.md": "f3284e72590c3f32655dec410591085bb02421e7a70c779f4c2fe17bdc17cfa0",
     "references/permissions-and-budgets.md": "774093fa7b4814ca148f20454134282840f431e6ad41aaf17fa405c00b5c1567",

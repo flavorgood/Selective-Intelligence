@@ -65,6 +65,10 @@ Software does not imply SaaS. Management authority does not create bespoke produ
 
 Reuse, consolidate, or replace the canonical owner before adding another version. Keep the core free and portable. Do not choose or create ChatGPT Sites merely because the task involves a website. Use Sites only when the user explicitly asks for Sites for that task.
 
+## Proactive reuse of free capabilities
+
+When an external tool, public dataset, or reusable asset could materially improve the current task's quality, coverage, speed, or cost, check accessible existing capabilities and reputable free options even when the current tools can complete the job. Reuse current verified choices; skip discovery when the benefit is negligible. Bound the search, select an accessible fit, and apply it within existing authority. Verify actual cost and terms; discovery is not integration. See [free capability discovery and recovery](references/no-paid-capability-recovery.md).
+
 ## Step 1 — understand, then verify the understanding
 
 > step 1 is understanding and verifying understanding of intent. every single fault or error means step 1 failed.
