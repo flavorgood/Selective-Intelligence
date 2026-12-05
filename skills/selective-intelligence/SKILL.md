@@ -62,6 +62,10 @@ Software does not imply SaaS. Management authority does not create bespoke produ
 
 Reuse, consolidate, or replace the canonical owner before adding another version. Keep the core free and portable. Do not choose or create ChatGPT Sites merely because the task involves a website. Use Sites only when the user explicitly asks for Sites for that task.
 
+### Proactive reuse
+
+Proactively reuse free capabilities for material gains, even when existing tools suffice. Follow [capability discovery](references/no-paid-capability-recovery.md).
+
 ## Step 1 — understand, then verify the understanding
 
 > step 1 is understanding and verifying understanding of intent. every single fault or error means step 1 failed.
@@ -76,7 +80,7 @@ understand > verify > object > verify > object > put it out.
 
 ## Hard resume gate
 
-A new session, Work task, Codex run, model, provider, or context is **not** a new project and is **not** permission to restart discovery. Resume from the first unproven transition. See [durable progress](references/durable-progress-and-recovery.md).
+New sessions, Work/Codex runs, models, providers, or contexts neither create projects nor authorize rediscovery. Resume from the first unproven transition. See [durable progress](references/durable-progress-and-recovery.md).
 
 ## Whole-run usage governor
 
@@ -100,6 +104,6 @@ Use Guided Council only when the person explicitly requests it or when at least 
 
 ## SI defects and cold starts
 
-Wrong interpretation, destination, retrieval, state, or completion is an SI defect. Repair its causal authority, source mapping, capability ownership, or verification rule in the canonical source; regenerate affected copies. Do not accumulate model-specific permanent instructions.
+Wrong interpretation, destination, retrieval, state, or completion is an SI defect. Repair canonical authority, source mapping, ownership, or verification rules; regenerate affected copies. Do not accumulate model-specific permanent instructions.
 
 Cold start: only “Always use Selective Intelligence,” then a real task, must name the system, sources, breakpoint, constraints, next action, and proof without historical chats. See [model-neutral execution](references/model-neutral-execution.md#product-identity-and-corrected-execution).
