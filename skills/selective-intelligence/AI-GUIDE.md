@@ -60,9 +60,13 @@ Software does not imply SaaS. Management authority does not create bespoke produ
 
 Reuse, consolidate, or replace the canonical owner before adding another version. Keep the core free and portable. Do not choose or create ChatGPT Sites merely because the task involves a website. Use Sites only when the user explicitly asks for Sites for that task.
 
+### Proactive reuse
+
+Proactively reuse free capabilities for material gains, even when existing tools suffice. Follow [capability discovery](references/no-paid-capability-recovery.md).
+
 ## SI defects and cold starts
 
-Wrong interpretation, destination, retrieval, state, or completion is an SI defect. Repair its causal authority, source mapping, capability ownership, or verification rule in the canonical source; regenerate affected copies. Do not accumulate model-specific permanent instructions.
+Wrong interpretation, destination, retrieval, state, or completion is an SI defect. Repair canonical authority, source mapping, ownership, or verification rules; regenerate affected copies. Do not accumulate model-specific permanent instructions.
 
 Cold start: only “Always use Selective Intelligence,” then a real task, must name the system, sources, breakpoint, constraints, next action, and proof without historical chats. See [model-neutral execution](references/model-neutral-execution.md#product-identity-and-corrected-execution).
 
