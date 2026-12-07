@@ -1,14 +1,14 @@
 {
   "schemaVersion": "si.quality_gate.v1",
-  "observedAt": "2026-12-07T23:08:15.313425+00:00",
+  "observedAt": "2026-12-07T23:23:09.423097+00:00",
   "sourceIdentity": {
-    "gitHead": "ec2f6357644e0d1c071e28ce2d772db608fa5ab3",
+    "gitHead": "c6b25fd1b082f19d24985137735d8a842ed12d68",
     "workingTreeDirty": true,
-    "sourceSnapshotSha256": "a0335ed3d9a708d9411b9ecb41a62170bf31aa579b4e5821f6aa71107fb54bd9",
-    "sourceFileCount": 323
+    "sourceSnapshotSha256": "264013337acdebee715343015c2c1694216f6d2c03076e38f0985c4eafbdeac5",
+    "sourceFileCount": 324
   },
   "paidServiceRequired": false,
-  "passed": false,
+  "passed": true,
   "checks": [
     {
       "name": "deterministic_controls",
@@ -35,15 +35,15 @@
       "name": "unit_tests",
       "passed": true,
       "exitCode": 0,
-      "outputSha256": "947afce96b73cc5e8607d278d95589d533b83c8ceb143633a38e57a3da4f8e69",
+      "outputSha256": "8130273e3d97a89a81e20c5d6fcafb393d975b18cdee736ef95fdd92b4984a00",
       "outputBytes": 427
     },
     {
       "name": "release_integrity",
-      "passed": false,
-      "exitCode": 1,
-      "outputSha256": "2fcc02403e9bdbe4259117ff950cd147c5c2234c8de932f51e7a562c480389c9",
-      "outputBytes": 524
+      "passed": true,
+      "exitCode": 0,
+      "outputSha256": "58dd76399b98777cbe04ec907ff26c8f40ec87ed312e056c93cef187bc0e8027",
+      "outputBytes": 404
     }
   ],
   "boundary": "local deterministic protection; hosted branch enforcement is separate external state"
