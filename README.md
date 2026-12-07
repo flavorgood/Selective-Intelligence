@@ -2,9 +2,9 @@
 
 Selective Intelligence—formerly Selective Inheritance—is a free, open-source Agent Skill for people who know what they want a product to do but do not want to translate that goal into developer instructions. Give it a plain-language goal, URL, file, screenshot, or repository. It recovers intent, designs the product and UI/UX, finds missing or conflicting code, carries out the work, tests the real outcome, and keeps unfinished work visible instead of pretending it is done.
 
-**[Install Selective Intelligence from the public Plugins Directory](https://chatgpt.com/plugins/plugins_6a89b55ab8e88191addc1c063e779ca7?q=Selective+Intelligence)** · [Try five real pass/fail tasks](https://infotradescout.github.io/Selective-Intelligence/try/) · [Share the ready launch copy](LAUNCH.md)
+**[Install Selective Intelligence from the public Plugins Directory](https://chatgpt.com/plugins/plugins_6a89b55ab8e88191addc1c063e779ca7?q=Selective+Intelligence)** · [Try five real pass/fail tasks](https://flavorgood.github.io/Selective-Intelligence/try/) · [Share the ready launch copy](LAUNCH.md)
 
-Published by [Platynum-47](https://github.com/Platynum-Standard). The canonical source is [infotradescout/Selective-Intelligence](https://github.com/infotradescout/Selective-Intelligence).
+Published by [Platynum-47](https://github.com/Platynum-Standard). The canonical source is [flavorgood/Selective-Intelligence](https://github.com/flavorgood/Selective-Intelligence).
 
 > **Platynum-47 is a separate companion project in development.** It is being built as a phone-friendly workspace for non-developers. Its unfinished source remains private for now; Selective Intelligence stays independent, public, free, and usable without it.
 
@@ -44,10 +44,10 @@ Project sources are continuity aids, not proof: current locks, repository state,
 
 Selective Intelligence does not send telemetry, prompts, repository contents, or personal data anywhere. When you choose to share feedback, GitHub collects it in a public issue so the problem can be understood and fixed.
 
-- [Tell us: Worked, Partly, or Wrong](https://github.com/infotradescout/Selective-Intelligence/issues/new?template=feedback.yml)
-- [Suggest an improvement](https://github.com/infotradescout/Selective-Intelligence/issues/new?template=suggestion.yml)
-- [Ask a question or compare ideas](https://github.com/infotradescout/Selective-Intelligence/discussions)
-- [Report a security problem privately](https://github.com/infotradescout/Selective-Intelligence/security/advisories/new)
+- [Tell us: Worked, Partly, or Wrong](https://github.com/flavorgood/Selective-Intelligence/issues/new?template=feedback.yml)
+- [Suggest an improvement](https://github.com/flavorgood/Selective-Intelligence/issues/new?template=suggestion.yml)
+- [Ask a question or compare ideas](https://github.com/flavorgood/Selective-Intelligence/discussions)
+- [Report a security problem privately](https://github.com/flavorgood/Selective-Intelligence/security/advisories/new)
 
 The forms add useful labels automatically and ask only for the outcome, the client used, and a safe reproduction. Do not paste secrets, private prompts, personal data, or proprietary code. Repository views and clones show discovery only; they are never treated as proof that the skill worked.
 
@@ -72,7 +72,7 @@ The complete core remains public-domain-equivalent under CC0: skill instructions
 
 Human and machine entry points are kept at the repository root or linked directly from it: this README, [`llms.txt`](llms.txt), the strict [`AI-GUIDE.md`](skills/selective-intelligence/AI-GUIDE.md), [`CITATION.cff`](CITATION.cff), [`CONTRIBUTING.md`](CONTRIBUTING.md), and the canonical [`SKILL.md`](skills/selective-intelligence/SKILL.md). These make the project easier to navigate and mirror; they are not a promise of indexing, ranking, or forced adoption.
 
-The telemetry-free public discovery surface is [infotradescout.github.io/Selective-Intelligence](https://infotradescout.github.io/Selective-Intelligence/). Its [problem-first guides](https://infotradescout.github.io/Selective-Intelligence/problems/), [220-question discovery map](https://infotradescout.github.io/Selective-Intelligence/questions/), [machine-readable contract](https://infotradescout.github.io/Selective-Intelligence/selective-intelligence.json), [well-known endpoint](https://infotradescout.github.io/Selective-Intelligence/.well-known/selective-intelligence.json), crawler-visible HTML, concise and full model-readable maps, robots policy, sitemap, feed, and client-support registry are generated from this canonical repository and checked for drift. The query seeds are synthetic, privacy-safe evaluation inputs—not measured search volume or private prompts. These surfaces improve resolution for web-capable AIs; they do not claim that a client without web or installed-skill discovery can fetch the skill, and they do not prove indexing, activation, adoption, or successful use.
+The telemetry-free public discovery surface is [flavorgood.github.io/Selective-Intelligence](https://flavorgood.github.io/Selective-Intelligence/). Its [problem-first guides](https://flavorgood.github.io/Selective-Intelligence/problems/), [220-question discovery map](https://flavorgood.github.io/Selective-Intelligence/questions/), [machine-readable contract](https://flavorgood.github.io/Selective-Intelligence/selective-intelligence.json), [well-known endpoint](https://flavorgood.github.io/Selective-Intelligence/.well-known/selective-intelligence.json), crawler-visible HTML, concise and full model-readable maps, robots policy, sitemap, feed, and client-support registry are generated from this canonical repository and checked for drift. The query seeds are synthetic, privacy-safe evaluation inputs—not measured search volume or private prompts. These surfaces improve resolution for web-capable AIs; they do not claim that a client without web or installed-skill discovery can fetch the skill, and they do not prove indexing, activation, adoption, or successful use.
 
 ## Use in ChatGPT and Codex
 
@@ -86,7 +86,7 @@ The public listing was verified through exact-name search on 2026-08-22. Publica
 
 [`plugin-submission/plugin.json`](plugin-submission/plugin.json) is the versioned manifest source, and [`tools/public_plugin.py`](tools/public_plugin.py) deterministically projects the canonical skill into a submission ZIP with exactly one `SKILL.md`. The seven Council roles remain complete `ROLE.md` references inside that skill.
 
-The generated [`adapters/chatgpt/selective-intelligence/`](adapters/chatgpt/selective-intelligence/) package remains the personal saved-skill adapter. It is separate from the public plugin package and preserves exactly the same canonical behavior. See the public [privacy policy](PRIVACY.md), [terms](TERMS.md), [website](https://infotradescout.github.io/Selective-Intelligence/), and [support](https://github.com/infotradescout/Selective-Intelligence/issues) routes.
+The generated [`adapters/chatgpt/selective-intelligence/`](adapters/chatgpt/selective-intelligence/) package remains the personal saved-skill adapter. It is separate from the public plugin package and preserves exactly the same canonical behavior. See the public [privacy policy](PRIVACY.md), [terms](TERMS.md), [website](https://flavorgood.github.io/Selective-Intelligence/), and [support](https://github.com/flavorgood/Selective-Intelligence/issues) routes.
 
 Example requests:
 
@@ -111,15 +111,15 @@ This keeps context from drifting when users are spamming requests.
 
 ## Portable installation
 
-The canonical portable source is the complete [`skills/selective-intelligence/`](https://github.com/infotradescout/Selective-Intelligence/tree/main/skills/selective-intelligence) directory. Keep that directory intact: `SKILL.md`, `agents/`, `references/`, `schemas/`, `scripts/`, `metadata/`, `evals/`, `lanes/`, `subskills/`, and `tests/` form one skill.
+The canonical portable source is the complete [`skills/selective-intelligence/`](https://github.com/flavorgood/Selective-Intelligence/tree/main/skills/selective-intelligence) directory. Keep that directory intact: `SKILL.md`, `agents/`, `references/`, `schemas/`, `scripts/`, `metadata/`, `evals/`, `lanes/`, `subskills/`, and `tests/` form one skill.
 
 Client adapters are generated from that portable source and may change only packaging, never the behavioral contract. The supported ChatGPT adapter is rebuilt and tested with [`tools/build_chatgpt_adapter.py`](tools/build_chatgpt_adapter.py) and [`tools/test_chatgpt_adapter.py`](tools/test_chatgpt_adapter.py).
 
 With GitHub CLI 2.90.0 or newer, preview and install it with:
 
 ```bash
-gh skill preview infotradescout/Selective-Intelligence selective-intelligence
-gh skill install infotradescout/Selective-Intelligence selective-intelligence
+gh skill preview flavorgood/Selective-Intelligence selective-intelligence
+gh skill install flavorgood/Selective-Intelligence selective-intelligence
 ```
 
 For a manual project-level installation, copy the canonical directory intact to `.agents/skills/selective-intelligence/`. A versioned release archive, once published, will extract as one complete `selective-intelligence/` directory.

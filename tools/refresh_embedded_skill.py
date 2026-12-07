@@ -22,7 +22,7 @@ import zipfile
 SOURCE_COMMIT = "1874a87756461e24b9d53aa466c49e420411933f"
 SOURCE_TREE = "7aa94ad3cbd84221e91bd8b542c3260abf19ed63"
 SOURCE_PREFIX = f"Selective-Intelligence-{SOURCE_COMMIT}/skills/selective-intelligence/"
-SOURCE_URL = f"https://codeload.github.com/infotradescout/Selective-Intelligence/zip/{SOURCE_COMMIT}"
+SOURCE_URL = f"https://codeload.github.com/flavorgood/Selective-Intelligence/zip/{SOURCE_COMMIT}"
 MAX_ARCHIVE = 64 * 1024 * 1024
 MAX_CONTENT = 128 * 1024 * 1024
 ALLOWED_CLIENTS = {".agents", ".claude", ".codex", ".cursor", ".gemini", ".kiro"}

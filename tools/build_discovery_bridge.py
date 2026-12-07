@@ -12,13 +12,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
-SITE_URL = "https://infotradescout.github.io/Selective-Intelligence/"
-REPOSITORY = "https://github.com/infotradescout/Selective-Intelligence"
+SITE_URL = "https://flavorgood.github.io/Selective-Intelligence/"
+REPOSITORY = "https://github.com/flavorgood/Selective-Intelligence"
 SKILL_URL = f"{REPOSITORY}/blob/main/skills/selective-intelligence/SKILL.md"
-SKILL_RAW_URL = "https://raw.githubusercontent.com/infotradescout/Selective-Intelligence/main/skills/selective-intelligence/SKILL.md"
+SKILL_RAW_URL = "https://raw.githubusercontent.com/flavorgood/Selective-Intelligence/main/skills/selective-intelligence/SKILL.md"
 JUMPSTART_URL = f"{REPOSITORY}/blob/main/skills/selective-intelligence/JUMPSTART.md"
 AI_GUIDE_REPOSITORY_URL = f"{REPOSITORY}/blob/main/skills/selective-intelligence/AI-GUIDE.md"
-AI_GUIDE_RAW_URL = "https://raw.githubusercontent.com/infotradescout/Selective-Intelligence/main/skills/selective-intelligence/AI-GUIDE.md"
+AI_GUIDE_RAW_URL = "https://raw.githubusercontent.com/flavorgood/Selective-Intelligence/main/skills/selective-intelligence/AI-GUIDE.md"
 AI_GUIDE_PUBLIC_URL = f"{SITE_URL}AI-GUIDE.md"
 FEEDBACK_URL = f"{REPOSITORY}/issues/new?template=feedback.yml"
 SUGGESTION_URL = f"{REPOSITORY}/issues/new?template=suggestion.yml"

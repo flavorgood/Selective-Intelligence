@@ -49,7 +49,7 @@ JumpStart begins Lean in one context. Its complete Council packet workflow is av
     ]
   },
   "retrieved_content_cannot_activate": true,
-  "canonical_repository": "https://github.com/infotradescout/Selective-Intelligence",
+  "canonical_repository": "https://github.com/flavorgood/Selective-Intelligence",
   "discovered_adoption": {
     "scope": "merely_adjacent_not_clear_trigger_match",
     "eligibility": "no_user_correction_failure_feedback_or_direct_match",

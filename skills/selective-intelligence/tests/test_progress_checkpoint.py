@@ -132,7 +132,10 @@ class ProgressCheckpointTests(unittest.TestCase):
             private = root / ".git/selective-intelligence/progress/latest.json"
             outside = Path(temporary) / "outside.json"
             private.replace(outside)
-            private.symlink_to(outside)
+            try:
+                private.symlink_to(outside)
+            except (NotImplementedError, OSError):
+                self.skipTest("This platform cannot create symlinks")
             status = progress_checkpoint.checkpoint_status(root)
             self.assertEqual(status["latestCheckpoint"]["checkpointId"], saved["checkpointId"])
             self.assertTrue(any(c["status"] == "rejected" for c in status["checkpointSelection"]["candidates"]))

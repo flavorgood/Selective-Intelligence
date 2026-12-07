@@ -20,4 +20,4 @@ Users may optionally submit public feedback through the project's GitHub issue t
 
 ## Contact
 
-For privacy questions, open an issue at <https://github.com/infotradescout/Selective-Intelligence/issues>.
+For privacy questions, open an issue at <https://github.com/flavorgood/Selective-Intelligence/issues>.

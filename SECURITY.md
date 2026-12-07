@@ -4,7 +4,7 @@ Selective Intelligence treats security as a release gate. A feature is not compl
 
 ## Report a vulnerability privately
 
-Use [GitHub private vulnerability reporting](https://github.com/infotradescout/Selective-Intelligence/security/advisories/new). Do not open a public issue for a vulnerability and do not include secrets, private prompts, personal data, or proprietary repository content.
+Use [GitHub private vulnerability reporting](https://github.com/flavorgood/Selective-Intelligence/security/advisories/new). Do not open a public issue for a vulnerability and do not include secrets, private prompts, personal data, or proprietary repository content.
 
 ## What is supported
 

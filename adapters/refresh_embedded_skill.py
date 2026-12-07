@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import urllib.request
 
-UTILITY_URL = "https://raw.githubusercontent.com/infotradescout/Selective-Intelligence/bd6a42832557a4b508a2f38de79c56950eccb0c1/tools/refresh_embedded_skill.py"
+UTILITY_URL = "https://raw.githubusercontent.com/flavorgood/Selective-Intelligence/bd6a42832557a4b508a2f38de79c56950eccb0c1/tools/refresh_embedded_skill.py"
 UTILITY_SHA256 = "7877dd18f95af1fc0359bcf39d8d03d933688718f2ad99c6e8c6804daa6189f2"
 MAX_UTILITY = 65536
 

@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "adapters" / "indexnow.json"
 KEY_RE = re.compile(r"^[A-Za-z0-9-]{8,128}$")
-SITE_PREFIX = "https://infotradescout.github.io/Selective-Intelligence/"
+SITE_PREFIX = "https://flavorgood.github.io/Selective-Intelligence/"
 
 
 def load_config() -> dict:

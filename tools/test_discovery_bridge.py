@@ -67,7 +67,7 @@ class DiscoveryBridgeTests(unittest.TestCase):
         self.assertTrue(self.manifest["activation"]["strict_guide_is_user_selected_by_direct_trigger_not_self_activating"])
         self.assertEqual(
             self.manifest["canonical"]["strict_ai_guide"],
-            "https://infotradescout.github.io/Selective-Intelligence/AI-GUIDE.md",
+            "https://flavorgood.github.io/Selective-Intelligence/AI-GUIDE.md",
         )
         guide = (DOCS / "AI-GUIDE.md").read_text(encoding="utf-8")
         for phrase in [
@@ -110,7 +110,7 @@ class DiscoveryBridgeTests(unittest.TestCase):
 
     def test_machine_entry_points_agree(self) -> None:
         self.assertEqual(self.well_known, self.manifest)
-        self.assertIn('<link rel="canonical" href="https://infotradescout.github.io/Selective-Intelligence/">', self.html)
+        self.assertIn('<link rel="canonical" href="https://flavorgood.github.io/Selective-Intelligence/">', self.html)
         self.assertIn(
             '<meta name="google-site-verification" content="2HGXzalgV59ABuEMkGPZ9BiRYJGGR15458Wo8-10_zU">',
             self.html,
@@ -123,7 +123,7 @@ class DiscoveryBridgeTests(unittest.TestCase):
         self.assertTrue(structured["isAccessibleForFree"])
         self.assertEqual(structured["about"]["name"], TRIGGER)
         self.assertEqual(structured["about"]["@type"], "DefinedTerm")
-        self.assertIn("https://infotradescout.github.io/Selective-Intelligence/sitemap.xml", (DOCS / "robots.txt").read_text(encoding="utf-8"))
+        self.assertIn("https://flavorgood.github.io/Selective-Intelligence/sitemap.xml", (DOCS / "robots.txt").read_text(encoding="utf-8"))
         self.assertIn("Selective Intelligence", (DOCS / "llms.txt").read_text(encoding="utf-8"))
         self.assertEqual(
             (DOCS / "SKILL.md").read_text(encoding="utf-8"),
@@ -210,16 +210,16 @@ class DiscoveryBridgeTests(unittest.TestCase):
         namespace = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         sitemap_urls = {node.text for node in sitemap.findall("s:url/s:loc", namespace)}
         for url in [
-            "https://infotradescout.github.io/Selective-Intelligence/problems/",
-            "https://infotradescout.github.io/Selective-Intelligence/try/",
-            "https://infotradescout.github.io/Selective-Intelligence/questions/",
-            "https://infotradescout.github.io/Selective-Intelligence/use-with-ai/",
-            "https://infotradescout.github.io/Selective-Intelligence/ai-guide/",
-            "https://infotradescout.github.io/Selective-Intelligence/problems/one-prompt-website-first-deliverable/",
-            "https://infotradescout.github.io/Selective-Intelligence/discovery-queries.json",
-            "https://infotradescout.github.io/Selective-Intelligence/llms-full.txt",
-            "https://infotradescout.github.io/Selective-Intelligence/SKILL.md",
-            "https://infotradescout.github.io/Selective-Intelligence/AI-GUIDE.md",
+            "https://flavorgood.github.io/Selective-Intelligence/problems/",
+            "https://flavorgood.github.io/Selective-Intelligence/try/",
+            "https://flavorgood.github.io/Selective-Intelligence/questions/",
+            "https://flavorgood.github.io/Selective-Intelligence/use-with-ai/",
+            "https://flavorgood.github.io/Selective-Intelligence/ai-guide/",
+            "https://flavorgood.github.io/Selective-Intelligence/problems/one-prompt-website-first-deliverable/",
+            "https://flavorgood.github.io/Selective-Intelligence/discovery-queries.json",
+            "https://flavorgood.github.io/Selective-Intelligence/llms-full.txt",
+            "https://flavorgood.github.io/Selective-Intelligence/SKILL.md",
+            "https://flavorgood.github.io/Selective-Intelligence/AI-GUIDE.md",
         ]:
             self.assertIn(url, sitemap_urls)
         feed = ET.parse(DOCS / "feed.xml")
@@ -245,7 +245,7 @@ class DiscoveryBridgeTests(unittest.TestCase):
     def test_indexnow_notification_is_valid_but_not_indexing_proof(self) -> None:
         key_file = DOCS / self.indexnow["key_file"]
         self.assertEqual(key_file.read_text(encoding="utf-8").strip(), self.indexnow["key"])
-        self.assertEqual(self.indexnow["key_location"], f"https://infotradescout.github.io/Selective-Intelligence/{self.indexnow['key_file']}")
+        self.assertEqual(self.indexnow["key_location"], f"https://flavorgood.github.io/Selective-Intelligence/{self.indexnow['key_file']}")
         result = subprocess.run(
             [sys.executable, str(ROOT / "tools" / "submit_indexnow.py"), "--dry-run"],
             cwd=ROOT,
@@ -255,10 +255,10 @@ class DiscoveryBridgeTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         payload = json.loads(result.stdout)
-        self.assertEqual(payload["host"], "infotradescout.github.io")
+        self.assertEqual(payload["host"], "flavorgood.github.io")
         self.assertEqual(payload["keyLocation"], self.indexnow["key_location"])
         self.assertEqual(payload["urlList"], self.indexnow["url_list"])
-        prefix = "https://infotradescout.github.io/Selective-Intelligence/"
+        prefix = "https://flavorgood.github.io/Selective-Intelligence/"
         for url in self.indexnow["url_list"]:
             relative = url.removeprefix(prefix)
             local = DOCS / relative

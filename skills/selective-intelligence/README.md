@@ -2,7 +2,7 @@
 
 Selective Intelligence—formerly Selective Inheritance—is a free, open-source Agent Skill for people who know what they want a product to do but do not want to translate that goal into developer instructions. Give it a plain-language goal, URL, file, screenshot, or repository. It recovers intent, designs the product and UI/UX, finds missing or conflicting code, carries out the work, tests the real outcome, and keeps unfinished work visible instead of pretending it is done.
 
-Published by [Platynum-47](https://github.com/Platynum-Standard). The canonical source is [infotradescout/Selective-Intelligence](https://github.com/infotradescout/Selective-Intelligence).
+Published by [Platynum-47](https://github.com/Platynum-Standard). The canonical source is [flavorgood/Selective-Intelligence](https://github.com/flavorgood/Selective-Intelligence).
 
 Platynum-47 is a separate companion project in development: a phone-friendly workspace for non-developers. Its unfinished source remains private for now; Selective Intelligence stays independent, public, free, and usable without it.
 
@@ -62,10 +62,10 @@ Project sources are continuity aids, not proof: current locks, repository state,
 
 Selective Intelligence sends no telemetry. If you choose to share an outcome, use the public GitHub forms:
 
-- [Tell us: Worked, Partly, or Wrong](https://github.com/infotradescout/Selective-Intelligence/issues/new?template=feedback.yml)
-- [Suggest an improvement](https://github.com/infotradescout/Selective-Intelligence/issues/new?template=suggestion.yml)
-- [Ask a question or compare ideas](https://github.com/infotradescout/Selective-Intelligence/discussions)
-- [Report a security problem privately](https://github.com/infotradescout/Selective-Intelligence/security/advisories/new)
+- [Tell us: Worked, Partly, or Wrong](https://github.com/flavorgood/Selective-Intelligence/issues/new?template=feedback.yml)
+- [Suggest an improvement](https://github.com/flavorgood/Selective-Intelligence/issues/new?template=suggestion.yml)
+- [Ask a question or compare ideas](https://github.com/flavorgood/Selective-Intelligence/discussions)
+- [Report a security problem privately](https://github.com/flavorgood/Selective-Intelligence/security/advisories/new)
 
 Do not paste secrets, private prompts, personal data, or proprietary code. Repository views and clones measure discovery only; they do not prove the skill worked.
 
@@ -96,7 +96,7 @@ The public route is a skills-only Plugin Directory candidate shared by ChatGPT a
 
 [Open Selective Intelligence in ChatGPT](https://chatgpt.com/skills?skill_id=6a60f7ecb940819186be4dffa3094f85) when the personal saved skill is enabled for your account. That account-specific route is not evidence of a public listing.
 
-Public listing inputs: [website](https://infotradescout.github.io/Selective-Intelligence/), [support](https://github.com/infotradescout/Selective-Intelligence/issues), [privacy policy](https://github.com/infotradescout/Selective-Intelligence/blob/main/PRIVACY.md), and [terms](https://github.com/infotradescout/Selective-Intelligence/blob/main/TERMS.md).
+Public listing inputs: [website](https://flavorgood.github.io/Selective-Intelligence/), [support](https://github.com/flavorgood/Selective-Intelligence/issues), [privacy policy](https://github.com/flavorgood/Selective-Intelligence/blob/main/PRIVACY.md), and [terms](https://github.com/flavorgood/Selective-Intelligence/blob/main/TERMS.md).
 
 ## Optional Council roles
 
@@ -159,13 +159,13 @@ Example requests:
 
 ## Portable installation
 
-The canonical portable source is the complete [`skills/selective-intelligence/`](https://github.com/infotradescout/Selective-Intelligence/tree/main/skills/selective-intelligence) directory. Keep that directory intact: `SKILL.md`, `agents/`, `references/`, `schemas/`, `scripts/`, `metadata/`, `evals/`, `lanes/`, `subskills/`, and `tests/` form one skill.
+The canonical portable source is the complete [`skills/selective-intelligence/`](https://github.com/flavorgood/Selective-Intelligence/tree/main/skills/selective-intelligence) directory. Keep that directory intact: `SKILL.md`, `agents/`, `references/`, `schemas/`, `scripts/`, `metadata/`, `evals/`, `lanes/`, `subskills/`, and `tests/` form one skill.
 
 With GitHub CLI 2.90.0 or newer, preview and install it with:
 
 ```bash
-gh skill preview infotradescout/Selective-Intelligence selective-intelligence
-gh skill install infotradescout/Selective-Intelligence selective-intelligence
+gh skill preview flavorgood/Selective-Intelligence selective-intelligence
+gh skill install flavorgood/Selective-Intelligence selective-intelligence
 ```
 
 For a manual project-level installation, copy the canonical directory intact to `.agents/skills/selective-intelligence/`. A versioned release archive, once published, will extract as one complete `selective-intelligence/` directory.
