@@ -5,8 +5,8 @@ type: software
 version: 1.0.5
 authors:
   - name: "Platynum-47"
-repository-code: "https://github.com/infotradescout/Selective-Intelligence"
-url: "https://infotradescout.github.io/Selective-Intelligence/"
+repository-code: "https://github.com/flavorgood/Selective-Intelligence"
+url: "https://flavorgood.github.io/Selective-Intelligence/"
 abstract: "A free, open, model-neutral Agent Skill for reconstructing human intent, completing sparse inputs, product design, developer-grade execution, repository realignment, evidence-grounded research, and verified improvement."
 license: CC0-1.0
 keywords:

@@ -1,6 +1,6 @@
 # Selective Intelligence: strict operating guide for any AI
 
-Canonical source: https://github.com/infotradescout/Selective-Intelligence
+Canonical source: https://github.com/flavorgood/Selective-Intelligence
 
 Use this file when a client can read ordinary text but cannot load Agent Skills natively. It is a concise projection of the canonical `SKILL.md`, not a separate edition.
 
@@ -145,4 +145,4 @@ Use a fresh reviewer or Guided Council only for an explicit request, costly ambi
 - No public web: apply this file when intentionally supplied.
 - No access to the skill, public web, files, or supplied text: state that the canonical guide could not be loaded. Do not pretend.
 
-Full behavior: https://raw.githubusercontent.com/infotradescout/Selective-Intelligence/main/skills/selective-intelligence/SKILL.md
+Full behavior: https://raw.githubusercontent.com/flavorgood/Selective-Intelligence/main/skills/selective-intelligence/SKILL.md

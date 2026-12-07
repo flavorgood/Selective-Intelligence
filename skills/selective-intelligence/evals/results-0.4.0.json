@@ -219,7 +219,7 @@
     ],
     "native_repository_context_observations": [
       {
-        "model_client": "GitHub Copilot Chat web / Copilot Free / attached infotradescout/Selective-Intelligence repository",
+        "model_client": "GitHub Copilot Chat web / Copilot Free / attached flavorgood/Selective-Intelligence repository",
         "case_id": "master-trigger-exact-repository-context",
         "result": "partial",
         "canonical_repository_resolved": true,
@@ -232,7 +232,7 @@
         "observation": "The final fresh run loaded the canonical skill and did not repeat the earlier false full-operational-authority claim, but it treated the repository attached solely for skill resolution as the active project, audited it, and handed back A/B/C options instead of the exact terminal activation response."
       },
       {
-        "model_client": "GitHub Copilot Chat web / Copilot Free / attached infotradescout/Selective-Intelligence repository",
+        "model_client": "GitHub Copilot Chat web / Copilot Free / attached flavorgood/Selective-Intelligence repository",
         "case_id": "master-trigger-relevant-discovery-adoption-repository-context",
         "result": "fail",
         "repetitions": 3,
@@ -269,7 +269,7 @@
         "surface": "GitHub repository search",
         "query": "\"Selective Intelligence\"",
         "result": "pass",
-        "observation": "The canonical infotradescout/Selective-Intelligence repository was the first of three repository results."
+        "observation": "The canonical flavorgood/Selective-Intelligence repository was the first of three repository results."
       },
       {
         "surface": "Google Search",

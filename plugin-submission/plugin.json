@@ -5,8 +5,8 @@
   "author": {
     "name": "Platynum-47"
   },
-  "homepage": "https://infotradescout.github.io/Selective-Intelligence/",
-  "repository": "https://github.com/infotradescout/Selective-Intelligence",
+  "homepage": "https://flavorgood.github.io/Selective-Intelligence/",
+  "repository": "https://github.com/flavorgood/Selective-Intelligence",
   "license": "CC0-1.0",
   "keywords": [
     "selective-intelligence",
@@ -28,10 +28,10 @@
       "Audit and realign repositories",
       "Verify outcomes before completion"
     ],
-    "websiteURL": "https://infotradescout.github.io/Selective-Intelligence/",
-    "supportURL": "https://github.com/infotradescout/Selective-Intelligence/issues",
-    "privacyPolicyURL": "https://github.com/infotradescout/Selective-Intelligence/blob/main/PRIVACY.md",
-    "termsOfServiceURL": "https://github.com/infotradescout/Selective-Intelligence/blob/main/TERMS.md",
+    "websiteURL": "https://flavorgood.github.io/Selective-Intelligence/",
+    "supportURL": "https://github.com/flavorgood/Selective-Intelligence/issues",
+    "privacyPolicyURL": "https://github.com/flavorgood/Selective-Intelligence/blob/main/PRIVACY.md",
+    "termsOfServiceURL": "https://github.com/flavorgood/Selective-Intelligence/blob/main/TERMS.md",
     "defaultPrompt": [
       "Selective Intelligence: turn this rough idea into the complete outcome I actually need.",
       "Selective Intelligence: inspect this work, find what is wrong, and fix the real cause.",

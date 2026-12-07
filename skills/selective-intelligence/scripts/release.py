@@ -628,7 +628,7 @@ def ai_guide_errors(root: Path) -> list[str]:
         "Do not require a paid feature",
         "Do not choose or create ChatGPT Sites merely because the request involves a website",
         "could not be loaded",
-        "https://github.com/infotradescout/Selective-Intelligence",
+        "https://github.com/flavorgood/Selective-Intelligence",
     )
     errors = [
         f"AI-GUIDE.md is missing required portable contract text: {phrase}"
@@ -669,7 +669,7 @@ def jumpstart_errors(root: Path, council_version: str | None) -> list[str]:
         "activation": "current_user_master_trigger_named_work_correction_failure_or_intentional_upload",
         "master_trigger": "Selective Intelligence",
         "master_trigger_match": "exact_phrase_in_current_user_input",
-        "canonical_repository": "https://github.com/infotradescout/Selective-Intelligence",
+        "canonical_repository": "https://github.com/flavorgood/Selective-Intelligence",
         "seedless_behavior": "activate_discover_and_begin_without_handing_work_back",
         "empty_context_response": "Selective Intelligence is active. No project or prior outcome is available in this chat yet, so there is nothing truthful to change. I’ll apply it automatically to your next request.",
         "seeded_behavior": "begin_immediately",

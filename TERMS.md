@@ -26,4 +26,4 @@ The host AI, connected tools, websites, repositories, and other services are gov
 
 ## Support
 
-Questions and reports may be submitted at <https://github.com/infotradescout/Selective-Intelligence/issues>.
+Questions and reports may be submitted at <https://github.com/flavorgood/Selective-Intelligence/issues>.

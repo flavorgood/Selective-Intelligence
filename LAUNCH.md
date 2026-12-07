@@ -3,8 +3,8 @@
 Selective Intelligence v1.0.5 is public in the OpenAI Plugins Directory.
 
 - [Install the public plugin](https://chatgpt.com/plugins/plugins_6a89b55ab8e88191addc1c063e779ca7?q=Selective+Intelligence)
-- [Try five real pass/fail tasks](https://infotradescout.github.io/Selective-Intelligence/try/)
-- [Read the public source](https://github.com/infotradescout/Selective-Intelligence)
+- [Try five real pass/fail tasks](https://flavorgood.github.io/Selective-Intelligence/try/)
+- [Read the public source](https://github.com/flavorgood/Selective-Intelligence)
 
 ## The message
 
@@ -32,9 +32,9 @@ There is no Selective Intelligence subscription, API key, credit card, or teleme
 
 Install: https://chatgpt.com/plugins/plugins_6a89b55ab8e88191addc1c063e779ca7?q=Selective+Intelligence
 
-Try five pass/fail tasks: https://infotradescout.github.io/Selective-Intelligence/try/
+Try five pass/fail tasks: https://flavorgood.github.io/Selective-Intelligence/try/
 
-Source: https://github.com/infotradescout/Selective-Intelligence
+Source: https://github.com/flavorgood/Selective-Intelligence
 
 Publication proves that it is available. It does not prove that it works for every task, so feedback is deliberately simple: Worked, Partly, or Wrong.
 
@@ -62,9 +62,9 @@ The first task to try is intentionally concrete:
 
 Install: https://chatgpt.com/plugins/plugins_6a89b55ab8e88191addc1c063e779ca7?q=Selective+Intelligence
 
-Five pass/fail tests: https://infotradescout.github.io/Selective-Intelligence/try/
+Five pass/fail tests: https://flavorgood.github.io/Selective-Intelligence/try/
 
-Public source: https://github.com/infotradescout/Selective-Intelligence
+Public source: https://github.com/flavorgood/Selective-Intelligence
 
 ## OpenAI Developer Forum showcase post
 
@@ -82,9 +82,9 @@ Starter task:
 
 Public listing: https://chatgpt.com/plugins/plugins_6a89b55ab8e88191addc1c063e779ca7?q=Selective+Intelligence
 
-Pass/fail tests: https://infotradescout.github.io/Selective-Intelligence/try/
+Pass/fail tests: https://flavorgood.github.io/Selective-Intelligence/try/
 
-Source: https://github.com/infotradescout/Selective-Intelligence
+Source: https://github.com/flavorgood/Selective-Intelligence
 
 The project is free and CC0. It requires no Selective Intelligence account, payment, API key, or telemetry. Publication is treated as availability evidence only; outside installs and real-task outcomes are being tracked separately through optional redacted feedback.
 
@@ -105,7 +105,7 @@ That is exactly the failure Selective Intelligence is meant to test. Install the
 
 Install: https://chatgpt.com/plugins/plugins_6a89b55ab8e88191addc1c063e779ca7?q=Selective+Intelligence
 
-If you can safely share a redacted outcome, mark it Worked, Partly, or Wrong here: https://github.com/infotradescout/Selective-Intelligence/issues/new?template=feedback.yml
+If you can safely share a redacted outcome, mark it Worked, Partly, or Wrong here: https://github.com/flavorgood/Selective-Intelligence/issues/new?template=feedback.yml
 
 ## Initial proof targets
 

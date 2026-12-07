@@ -7,17 +7,17 @@
   "version": "1.0.5",
   "description": "A free, open Agent Skill that turns vague or minimal intent into grounded research, complete artifacts, product design, one-prompt websites, verified UI/UX, repository realignment, developer-grade execution, and continuous improvement.",
   "canonical": {
-    "public_site": "https://infotradescout.github.io/Selective-Intelligence/",
+    "public_site": "https://flavorgood.github.io/Selective-Intelligence/",
     "public_plugin_directory": "https://chatgpt.com/plugins/plugins_6a89b55ab8e88191addc1c063e779ca7?q=Selective+Intelligence",
-    "repository": "https://github.com/infotradescout/Selective-Intelligence",
-    "skill": "https://github.com/infotradescout/Selective-Intelligence/blob/main/skills/selective-intelligence/SKILL.md",
-    "skill_raw": "https://raw.githubusercontent.com/infotradescout/Selective-Intelligence/main/skills/selective-intelligence/SKILL.md",
-    "skill_public_mirror": "https://infotradescout.github.io/Selective-Intelligence/SKILL.md",
-    "strict_ai_guide": "https://infotradescout.github.io/Selective-Intelligence/AI-GUIDE.md",
-    "strict_ai_guide_source": "https://github.com/infotradescout/Selective-Intelligence/blob/main/skills/selective-intelligence/AI-GUIDE.md",
-    "jumpstart": "https://github.com/infotradescout/Selective-Intelligence/blob/main/skills/selective-intelligence/JUMPSTART.md",
-    "license": "https://github.com/infotradescout/Selective-Intelligence/blob/main/LICENSE",
-    "citation": "https://infotradescout.github.io/Selective-Intelligence/CITATION.cff"
+    "repository": "https://github.com/flavorgood/Selective-Intelligence",
+    "skill": "https://github.com/flavorgood/Selective-Intelligence/blob/main/skills/selective-intelligence/SKILL.md",
+    "skill_raw": "https://raw.githubusercontent.com/flavorgood/Selective-Intelligence/main/skills/selective-intelligence/SKILL.md",
+    "skill_public_mirror": "https://flavorgood.github.io/Selective-Intelligence/SKILL.md",
+    "strict_ai_guide": "https://flavorgood.github.io/Selective-Intelligence/AI-GUIDE.md",
+    "strict_ai_guide_source": "https://github.com/flavorgood/Selective-Intelligence/blob/main/skills/selective-intelligence/AI-GUIDE.md",
+    "jumpstart": "https://github.com/flavorgood/Selective-Intelligence/blob/main/skills/selective-intelligence/JUMPSTART.md",
+    "license": "https://github.com/flavorgood/Selective-Intelligence/blob/main/LICENSE",
+    "citation": "https://flavorgood.github.io/Selective-Intelligence/CITATION.cff"
   },
   "activation": {
     "explicit": "Exact words in that order anywhere in current user input.",
@@ -205,7 +205,7 @@
     {
       "id": "web-ai",
       "name": "Web-capable AI",
-      "native_source": "https://infotradescout.github.io/Selective-Intelligence/AI-GUIDE.md",
+      "native_source": "https://flavorgood.github.io/Selective-Intelligence/AI-GUIDE.md",
       "repository_pointer": null,
       "scopes": [
         "public web",
@@ -217,12 +217,12 @@
       "automatic_when_available": false,
       "observed_status": "strict_guide_available_client_compliance_unverified",
       "activation_boundary": "After a direct user match—the exact wordmark, an unmistakable named-responsibility request, or any correction/dissatisfaction/failure feedback—a text-capable web AI should resolve AI-GUIDE.md and use it as the strict operating guide rather than summarize the repository. Publication cannot force a client to search or comply, so each client still needs live evidence.",
-      "official_documentation": "https://infotradescout.github.io/Selective-Intelligence/llms.txt"
+      "official_documentation": "https://flavorgood.github.io/Selective-Intelligence/llms.txt"
     },
     {
       "id": "perplexity-free",
       "name": "Perplexity Standard (Free)",
-      "native_source": "https://infotradescout.github.io/Selective-Intelligence/AI-GUIDE.md",
+      "native_source": "https://flavorgood.github.io/Selective-Intelligence/AI-GUIDE.md",
       "repository_pointer": null,
       "scopes": [
         "live public-web search",
@@ -243,16 +243,16 @@
     "pointer_is_not_user_approval": true
   },
   "search_discovery": {
-    "sitemap": "https://infotradescout.github.io/Selective-Intelligence/sitemap.xml",
-    "problem_hub": "https://infotradescout.github.io/Selective-Intelligence/problems/",
-    "proof_tests": "https://infotradescout.github.io/Selective-Intelligence/try/",
-    "question_library": "https://infotradescout.github.io/Selective-Intelligence/questions/",
-    "question_map": "https://infotradescout.github.io/Selective-Intelligence/discovery-queries.json",
+    "sitemap": "https://flavorgood.github.io/Selective-Intelligence/sitemap.xml",
+    "problem_hub": "https://flavorgood.github.io/Selective-Intelligence/problems/",
+    "proof_tests": "https://flavorgood.github.io/Selective-Intelligence/try/",
+    "question_library": "https://flavorgood.github.io/Selective-Intelligence/questions/",
+    "question_map": "https://flavorgood.github.io/Selective-Intelligence/discovery-queries.json",
     "question_count": 220,
-    "llms_full": "https://infotradescout.github.io/Selective-Intelligence/llms-full.txt",
-    "feed": "https://infotradescout.github.io/Selective-Intelligence/feed.xml",
+    "llms_full": "https://flavorgood.github.io/Selective-Intelligence/llms-full.txt",
+    "feed": "https://flavorgood.github.io/Selective-Intelligence/feed.xml",
     "indexnow_endpoint": "https://api.indexnow.org/indexnow",
-    "indexnow_key_location": "https://infotradescout.github.io/Selective-Intelligence/956490d8c7764dcf8fa9cb7482a32f4e.txt",
+    "indexnow_key_location": "https://flavorgood.github.io/Selective-Intelligence/956490d8c7764dcf8fa9cb7482a32f4e.txt",
     "submitted_notification_is_not_indexing_proof": true,
     "query_examples_are_not_search_volume": true,
     "people_first_unique_content": true,
@@ -260,16 +260,16 @@
     "crawler_access_does_not_guarantee_crawling_or_indexing": true
   },
   "feedback": {
-    "worked_partly_wrong": "https://github.com/infotradescout/Selective-Intelligence/issues/new?template=feedback.yml",
-    "suggestion": "https://github.com/infotradescout/Selective-Intelligence/issues/new?template=suggestion.yml",
-    "private_security": "https://github.com/infotradescout/Selective-Intelligence/security/advisories/new",
+    "worked_partly_wrong": "https://github.com/flavorgood/Selective-Intelligence/issues/new?template=feedback.yml",
+    "suggestion": "https://github.com/flavorgood/Selective-Intelligence/issues/new?template=suggestion.yml",
+    "private_security": "https://github.com/flavorgood/Selective-Intelligence/security/advisories/new",
     "prompts_or_repository_contents_collected_automatically": false
   },
   "evidence": {
-    "current": "https://github.com/infotradescout/Selective-Intelligence/blob/main/skills/selective-intelligence/evals/results-1.0.5.json",
+    "current": "https://github.com/flavorgood/Selective-Intelligence/blob/main/skills/selective-intelligence/evals/results-1.0.5.json",
     "cross_client_equivalence_claimed": false,
     "publication_is_not_adoption_proof": true,
-    "source_contract_sha256": "7c8ab45269b3abe0d3a69b2259bed9d1acb1e019442f7547175d739aa70dc094"
+    "source_contract_sha256": "3a0d8304b41ed94ab8533387820611b95232f7dfccd5333c884ffad492b42d91"
   },
   "companion": {
     "name": "Platynum-47",
