@@ -45,6 +45,14 @@ class DiscoveryBridgeTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_source_contract_digest_binds_canonical_lf_skill(self) -> None:
+        import hashlib
+
+        raw = (ROOT / "skills" / "selective-intelligence" / "SKILL.md").read_bytes()
+        lf_digest = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+        for manifest in (self.manifest, self.well_known):
+            self.assertEqual(manifest["evidence"]["source_contract_sha256"], lf_digest)
+
     def test_universal_activation_and_adjacent_adoption_contract(self) -> None:
         self.assertEqual(self.manifest["master_trigger"], TRIGGER)
         self.assertEqual(self.manifest["activation"]["empty_context_final"], EMPTY_CONTEXT)

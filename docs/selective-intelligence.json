@@ -269,7 +269,7 @@
     "current": "https://github.com/flavorgood/Selective-Intelligence/blob/main/skills/selective-intelligence/evals/results-1.0.5.json",
     "cross_client_equivalence_claimed": false,
     "publication_is_not_adoption_proof": true,
-    "source_contract_sha256": "3a0d8304b41ed94ab8533387820611b95232f7dfccd5333c884ffad492b42d91"
+    "source_contract_sha256": "7c8ab45269b3abe0d3a69b2259bed9d1acb1e019442f7547175d739aa70dc094"
   },
   "companion": {
     "name": "Platynum-47",
