@@ -224,6 +224,68 @@ def string_list_sha256(values: list[str]) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+# Controls whose executed name legitimately depends on whether the platform
+# lets this process create symlinks: (supported-skip name, actually-passed
+# name). Recorded evidence binds one variant; the doctor normalizes the
+# executed list to the recorded variant ONLY when the variant it saw is the
+# one this platform's capability requires. A skip on a symlink-capable
+# platform (or a pass claim where symlinks cannot be created) is an error,
+# never silently normalized away.
+PLATFORM_CONTROL_VARIANTS = (
+    (
+        "feedback symlink rejection skipped (platform cannot create symlinks)",
+        "feedback rejects symlinked ancestor paths",
+    ),
+    (
+        "release symlink traversal check skipped (platform cannot create symlinks)",
+        "release manifest rejects intermediate symlink traversal",
+    ),
+)
+
+
+def can_create_symlinks() -> bool:
+    try:
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "target"
+            target.mkdir()
+            (Path(directory) / "link").symlink_to(target, target_is_directory=True)
+    except OSError:
+        return False
+    return True
+
+
+def normalize_executed_controls(
+    values: list[str], symlink_capable: bool | None = None
+) -> tuple[list[str], list[str]]:
+    """Map platform-variant controls to their recorded (skip) names.
+
+    Returns (normalized, errors). Normalization is capability-gated: the
+    passed variant is accepted only where symlinks can actually be created,
+    and the skip variant only where they cannot.
+    """
+    if symlink_capable is None:
+        symlink_capable = can_create_symlinks()
+    normalized = list(values)
+    errors: list[str] = []
+    for skipped, passed in PLATFORM_CONTROL_VARIANTS:
+        if skipped in normalized and passed in normalized:
+            errors.append(
+                f"executed controls claim both the skipped and passed variants of: {passed}"
+            )
+        elif passed in normalized:
+            if not symlink_capable:
+                errors.append(
+                    f"executed controls claim a passed symlink control this platform "
+                    f"cannot create symlinks to run: {passed}"
+                )
+            normalized = [skipped if value == passed else value for value in normalized]
+        elif skipped in normalized and symlink_capable:
+            errors.append(
+                f"symlink control was skipped on a platform that can create symlinks: {passed}"
+            )
+    return normalized, errors
+
+
 def activation_boundary_errors(
     direct_activation: object,
     discovered_adoption: object,
@@ -1165,8 +1227,28 @@ def result_record_errors(
             errors.append(
                 "current eval result deterministic pass count does not match the controls executed by release doctor"
             )
-        expected_control_digest = string_list_sha256(executed_controls)
-        if deterministic.get("executed_controls_sha256") != expected_control_digest:
+        normalized_controls, variant_errors = normalize_executed_controls(executed_controls)
+        errors.extend(variant_errors)
+        coverage = deterministic.get("coverage")
+        recorded_digest = deterministic.get("executed_controls_sha256")
+        identity_matches = False
+        if isinstance(coverage, list) and all(isinstance(item, str) for item in coverage):
+            # Recorded evidence must be self-consistent (its digest binds its
+            # own coverage list as recorded, on whichever platform recorded
+            # it), and the executed list must match that coverage once the
+            # capability-gated platform variants are normalized on both sides.
+            normalized_coverage, _ = normalize_executed_controls(
+                coverage,
+                symlink_capable=any(
+                    passed in coverage for _, passed in PLATFORM_CONTROL_VARIANTS
+                ),
+            )
+            identity_matches = (
+                recorded_digest == string_list_sha256(coverage)
+                and string_list_sha256(normalized_controls)
+                == string_list_sha256(normalized_coverage)
+            )
+        if not identity_matches:
             errors.append(
                 "current eval result deterministic control identity does not match the controls executed by release doctor"
             )
