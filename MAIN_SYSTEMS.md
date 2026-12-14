@@ -17,6 +17,10 @@ Essential TradeScout-owned lanes:
 
 Side repositories are not part of the default main-system execution loop merely because they embed SI. Work them only when the owner explicitly promotes them or a main-system dependency requires them.
 
+## Shared product experience controls
+
+Apply [non-scroll expandable, value first, and timely onboarding](docs/PRODUCT_EXPERIENCE_CONTROLS.md) to existing and new product routes. Missing actual-host evidence does not pass.
+
 ## Resume rule
 
 On every new main-system Work/Codex session:
