@@ -164,6 +164,45 @@ def run(command: list[str], expected: set[int] | None = None) -> subprocess.Comp
     return result
 
 
+# Control identity is the canonical name list hashed by release doctor.
+# Platform-specific skip names previously changed that digest, so a record
+# written on one OS failed doctor on another.
+CANONICAL_FEEDBACK_SYMLINK_CONTROL = "feedback rejects symlinked ancestor paths"
+CANONICAL_RELEASE_SYMLINK_CONTROL = "release manifest rejects intermediate symlink traversal"
+PLATFORM_SKIP_CONTROL_NAMES = frozenset(
+    {
+        "feedback symlink rejection skipped (platform cannot create symlinks)",
+        "release symlink traversal check skipped (platform cannot create symlinks)",
+    }
+)
+
+
+def directory_link_recognized(path: Path) -> bool:
+    if path.is_symlink():
+        return True
+    is_junction = getattr(path, "is_junction", None)
+    return bool(is_junction()) if callable(is_junction) else False
+
+
+def create_directory_link(link: Path, target: Path) -> None:
+    """Create a directory symlink, or a Windows junction when symlink privilege is missing."""
+    try:
+        link.symlink_to(target, target_is_directory=True)
+    except OSError as symlink_error:
+        if os.name != "nt":
+            raise AssertionError(f"could not create directory symlink fixture: {symlink_error}") from symlink_error
+        try:
+            import _winapi
+
+            _winapi.CreateJunction(str(target), str(link))
+        except (AttributeError, ImportError, OSError) as junction_error:
+            raise AssertionError(
+                "could not create a directory symlink or junction fixture for the symlink-rejection control"
+            ) from junction_error
+    if not directory_link_recognized(link):
+        raise AssertionError("directory link fixture was created but is not recognized as a link")
+
+
 def refresh_control_digest(manifest: dict[str, Any]) -> None:
     canonical = {key: value for key, value in manifest.items() if key != "control_digest"}
     payload = json.dumps(canonical, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
@@ -795,33 +834,27 @@ def control_tests(include_release: bool = True) -> list[str]:
         outside.mkdir()
         linked_project = root / "linked-project"
         linked_project.mkdir()
-        try:
-            (linked_project / ".selective-intelligence").symlink_to(outside, target_is_directory=True)
-        except OSError:
-            # Windows blocks symlink creation without privilege; the symlink-rejection
-            # behavior is still verified on POSIX where the test can create one.
-            passed.append("feedback symlink rejection skipped (platform cannot create symlinks)")
-        else:
-            linked_store = linked_project / ".selective-intelligence" / "feedback" / "events.jsonl"
-            run(
-                [
-                    sys.executable,
-                    feedback,
-                    "record",
-                    "--store",
-                    str(linked_store),
-                    "--task-id",
-                    str(uuid.uuid4()),
-                    "--event",
-                    "task_started",
-                    "--cause",
-                    "unknown",
-                ],
-                {2},
-            )
-            if linked_store.exists():
-                raise AssertionError("feedback escaped through a symlinked ancestor")
-            passed.append("feedback rejects symlinked ancestor paths")
+        create_directory_link(linked_project / ".selective-intelligence", outside)
+        linked_store = linked_project / ".selective-intelligence" / "feedback" / "events.jsonl"
+        run(
+            [
+                sys.executable,
+                feedback,
+                "record",
+                "--store",
+                str(linked_store),
+                "--task-id",
+                str(uuid.uuid4()),
+                "--event",
+                "task_started",
+                "--cause",
+                "unknown",
+            ],
+            {2},
+        )
+        if linked_store.exists():
+            raise AssertionError("feedback escaped through a symlinked ancestor")
+        passed.append(CANONICAL_FEEDBACK_SYMLINK_CONTROL)
 
     council_script = SKILL_ROOT / "scripts" / "council.py"
     if not council_script.is_file():
@@ -1043,25 +1076,19 @@ def control_tests(include_release: bool = True) -> list[str]:
             external_release.mkdir()
             (external_release / "outside.md").write_text("outside the skill root\n", encoding="utf-8")
             linked_release = copied / "references" / "linked-release"
-            try:
-                linked_release.symlink_to(external_release, target_is_directory=True)
-            except OSError:
-                # Ordinary Windows sessions cannot create symlinks without an
-                # elevated privilege. POSIX still exercises the rejection path.
-                passed.append("release symlink traversal check skipped (platform cannot create symlinks)")
-            else:
-                symlink_metadata_path = copied / "metadata" / "distribution.json"
-                symlink_metadata_baseline = symlink_metadata_path.read_text(encoding="utf-8")
-                symlink_metadata = json.loads(symlink_metadata_baseline)
-                symlink_metadata["release_files"].append("references/linked-release/outside.md")
-                symlink_metadata_path.write_text(json.dumps(symlink_metadata, indent=2) + "\n", encoding="utf-8")
-                symlink_result = run([sys.executable, release_script, "doctor", "--json"], {1})
-                symlink_errors = json.loads(symlink_result.stdout).get("errors", [])
-                if not any("symlink component is not allowed" in error for error in symlink_errors):
-                    raise AssertionError("release manifest followed an intermediate symlink")
-                symlink_metadata_path.write_text(symlink_metadata_baseline, encoding="utf-8")
-                linked_release.unlink()
-                passed.append("release manifest rejects intermediate symlink traversal")
+            create_directory_link(linked_release, external_release)
+            symlink_metadata_path = copied / "metadata" / "distribution.json"
+            symlink_metadata_baseline = symlink_metadata_path.read_text(encoding="utf-8")
+            symlink_metadata = json.loads(symlink_metadata_baseline)
+            symlink_metadata["release_files"].append("references/linked-release/outside.md")
+            symlink_metadata_path.write_text(json.dumps(symlink_metadata, indent=2) + "\n", encoding="utf-8")
+            symlink_result = run([sys.executable, release_script, "doctor", "--json"], {1})
+            symlink_errors = json.loads(symlink_result.stdout).get("errors", [])
+            if not any("symlink component is not allowed" in error for error in symlink_errors):
+                raise AssertionError("release manifest followed an intermediate symlink")
+            symlink_metadata_path.write_text(symlink_metadata_baseline, encoding="utf-8")
+            linked_release.unlink()
+            passed.append(CANONICAL_RELEASE_SYMLINK_CONTROL)
 
             schema_path = copied / "schemas" / "start-pack.schema.json"
             schema_baseline = schema_path.read_text(encoding="utf-8")
@@ -1272,6 +1299,15 @@ def control_tests(include_release: bool = True) -> list[str]:
     if not behavior_test_payload.get("passed") or behavior_test_payload.get("hidden_oracle_exposed"):
         raise AssertionError("behavior evidence self-test failed or exposed the hidden oracle")
     passed.append("behavior evidence requires captured outputs, digests, independent grading, and improvement frontiers")
+    skip_names = PLATFORM_SKIP_CONTROL_NAMES.intersection(passed)
+    if skip_names:
+        raise AssertionError(
+            "deterministic control identity used a platform-specific skip name: " + ", ".join(sorted(skip_names))
+        )
+    if CANONICAL_FEEDBACK_SYMLINK_CONTROL not in passed:
+        raise AssertionError("feedback symlink rejection control did not execute")
+    if include_release and CANONICAL_RELEASE_SYMLINK_CONTROL not in passed:
+        raise AssertionError("release symlink traversal control did not execute")
     # Some managed runtimes defer TemporaryDirectory finalization even after its
     # context exits. Never leave evaluation fixtures beside the installed skill.
     cleanup_temp_tree(str(root))
