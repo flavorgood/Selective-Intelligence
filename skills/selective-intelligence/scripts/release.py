@@ -356,15 +356,23 @@ def activation_projection_errors(root: Path) -> list[str]:
     return errors
 
 
+def is_link_component(path: Path) -> bool:
+    """Return True for symlinks and for Windows junctions, which pathlib treats separately."""
+    if path.is_symlink():
+        return True
+    is_junction = getattr(path, "is_junction", None)
+    return bool(is_junction()) if callable(is_junction) else False
+
+
 def safe_release_file(root: Path, relative: Path) -> tuple[Path | None, str | None]:
-    """Resolve a release file without following any symlink component."""
+    """Resolve a release file without following any symlink or junction component."""
     if relative.is_absolute() or ".." in relative.parts:
         return None, "path is not a canonical relative path"
     candidate = root / relative
     cursor = root
     for part in relative.parts:
         cursor = cursor / part
-        if cursor.is_symlink():
+        if is_link_component(cursor):
             return None, f"symlink component is not allowed: {cursor.relative_to(root)}"
     try:
         release_root = root.resolve(strict=True)
@@ -472,7 +480,7 @@ def release_files(root: Path, metadata: dict[str, object]) -> tuple[list[Path], 
 
     actual: set[str] = set()
     for path in root.rglob("*"):
-        if not path.is_file() and not path.is_symlink():
+        if not path.is_file() and not is_link_component(path):
             continue
         relative = path.relative_to(root)
         if any(part == ".git" for part in relative.parts):

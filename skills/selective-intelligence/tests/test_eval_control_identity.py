@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock
 
 TEST_DIR = Path(__file__).resolve().parent
 SKILL_ROOT = TEST_DIR.parent
@@ -18,6 +19,7 @@ sys.dont_write_bytecode = True
 os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
 
 import eval as EVAL  # noqa: E402
+import feedback  # noqa: E402
 import release  # noqa: E402
 
 
@@ -56,6 +58,20 @@ class DeterministicControlIdentityTests(unittest.TestCase):
             link = root / "link"
             EVAL.create_directory_link(link, target)
             self.assertTrue(EVAL.directory_link_recognized(link))
+            self.assertTrue(feedback.is_link_component(link))
+            self.assertTrue(release.is_link_component(link))
+            self.assertTrue(feedback.has_symlink_component(link / "events.jsonl"))
+            rejected, error = release.safe_release_file(root, Path("link"))
+            self.assertIsNone(rejected)
+            self.assertIn("symlink component is not allowed", error or "")
+
+    def test_junction_predicate_is_treated_as_a_link_component(self) -> None:
+        junction = Mock()
+        junction.is_symlink.return_value = False
+        junction.is_junction.return_value = True
+        self.assertTrue(feedback.is_link_component(junction))
+        self.assertTrue(release.is_link_component(junction))
+        self.assertTrue(EVAL.directory_link_recognized(junction))
 
     def test_doctor_rejects_platform_skip_identity(self) -> None:
         version = (SKILL_ROOT / "VERSION").read_text(encoding="utf-8").strip()
