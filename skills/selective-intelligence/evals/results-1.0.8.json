@@ -2,14 +2,14 @@
   "schema_version": 1,
   "skill": "selective-intelligence",
   "version": "1.0.8",
-  "observed_at": "2026-12-14T02:10:12.948661+00:00",
+  "observed_at": "2026-12-20T20:28:33.878655+00:00",
   "status": "local_release_candidate_pass",
   "deterministic_controls": {
     "result": "pass",
     "passed": 81,
     "failed": 0,
     "executed_controls_sha256": "cb5d071350589298b870d5cccdec77aca63764bd9e6dd6c411bfd3fb0399e710",
-    "scope": "Fresh local controls --skip-release on POSIX, where the symlink-rejection control executes. Identity is string_list_sha256 of the control names release doctor runs.",
+    "scope": "Fresh local controls --skip-release. Identity is string_list_sha256 of the canonical control names release doctor executes on every supported host.",
     "coverage": [
       "fresh blocked micro pack validates structurally",
       "Start Pack initializes one truthful project index",

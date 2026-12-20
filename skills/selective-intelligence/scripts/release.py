@@ -224,6 +224,17 @@ def string_list_sha256(values: list[str]) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+# These skip labels previously replaced the canonical control names on hosts
+# that could not create symlinks. They are not valid recorded identities:
+# doctor hashes the names the controls actually execute.
+PLATFORM_SKIP_CONTROL_NAMES = frozenset(
+    {
+        "feedback symlink rejection skipped (platform cannot create symlinks)",
+        "release symlink traversal check skipped (platform cannot create symlinks)",
+    }
+)
+
+
 def activation_boundary_errors(
     direct_activation: object,
     discovered_adoption: object,
@@ -345,15 +356,23 @@ def activation_projection_errors(root: Path) -> list[str]:
     return errors
 
 
+def is_link_component(path: Path) -> bool:
+    """Return True for symlinks and for Windows junctions, which pathlib treats separately."""
+    if path.is_symlink():
+        return True
+    is_junction = getattr(path, "is_junction", None)
+    return bool(is_junction()) if callable(is_junction) else False
+
+
 def safe_release_file(root: Path, relative: Path) -> tuple[Path | None, str | None]:
-    """Resolve a release file without following any symlink component."""
+    """Resolve a release file without following any symlink or junction component."""
     if relative.is_absolute() or ".." in relative.parts:
         return None, "path is not a canonical relative path"
     candidate = root / relative
     cursor = root
     for part in relative.parts:
         cursor = cursor / part
-        if cursor.is_symlink():
+        if is_link_component(cursor):
             return None, f"symlink component is not allowed: {cursor.relative_to(root)}"
     try:
         release_root = root.resolve(strict=True)
@@ -461,7 +480,7 @@ def release_files(root: Path, metadata: dict[str, object]) -> tuple[list[Path], 
 
     actual: set[str] = set()
     for path in root.rglob("*"):
-        if not path.is_file() and not path.is_symlink():
+        if not path.is_file() and not is_link_component(path):
             continue
         relative = path.relative_to(root)
         if any(part == ".git" for part in relative.parts):
@@ -1160,16 +1179,38 @@ def result_record_errors(
         or any(not isinstance(item, str) or not item.strip() for item in deterministic["coverage"])
     ):
         errors.append("current eval result must name deterministic control coverage")
-    if isinstance(deterministic, dict) and executed_controls is not None:
-        if deterministic.get("passed") != len(executed_controls):
-            errors.append(
-                "current eval result deterministic pass count does not match the controls executed by release doctor"
-            )
-        expected_control_digest = string_list_sha256(executed_controls)
-        if deterministic.get("executed_controls_sha256") != expected_control_digest:
-            errors.append(
-                "current eval result deterministic control identity does not match the controls executed by release doctor"
-            )
+    if isinstance(deterministic, dict):
+        coverage = deterministic.get("coverage")
+        recorded_digest = deterministic.get("executed_controls_sha256")
+        if isinstance(coverage, list) and all(isinstance(item, str) for item in coverage):
+            skip_names = PLATFORM_SKIP_CONTROL_NAMES.intersection(coverage)
+            if skip_names:
+                errors.append(
+                    "current eval result records platform-specific skip names instead of canonical control identities"
+                )
+            if recorded_digest != string_list_sha256(coverage):
+                errors.append(
+                    "current eval result deterministic control identity is not bound to its recorded coverage"
+                )
+        if executed_controls is not None:
+            skip_names = PLATFORM_SKIP_CONTROL_NAMES.intersection(executed_controls)
+            if skip_names:
+                errors.append(
+                    "release doctor executed platform-specific skip names instead of canonical control identities"
+                )
+            if deterministic.get("passed") != len(executed_controls):
+                errors.append(
+                    "current eval result deterministic pass count does not match the controls executed by release doctor"
+                )
+            expected_control_digest = string_list_sha256(executed_controls)
+            if recorded_digest != expected_control_digest:
+                errors.append(
+                    "current eval result deterministic control identity does not match the controls executed by release doctor"
+                )
+            if isinstance(coverage, list) and coverage != executed_controls:
+                errors.append(
+                    "current eval result deterministic coverage does not match the controls executed by release doctor"
+                )
     model_behavior = result.get("model_behavior_evaluation")
     if not isinstance(model_behavior, dict) or model_behavior.get("result") not in {"pass", "not_run", "fail"}:
         errors.append("current eval result must explicitly classify model_behavior_evaluation")

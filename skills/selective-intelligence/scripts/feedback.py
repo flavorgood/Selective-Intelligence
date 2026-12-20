@@ -139,12 +139,20 @@ def default_store(value: str | None) -> Path:
     return Path(value) if value else DEFAULT_STORE
 
 
+def is_link_component(path: Path) -> bool:
+    """Return True for symlinks and for Windows junctions, which pathlib treats separately."""
+    if path.is_symlink():
+        return True
+    is_junction = getattr(path, "is_junction", None)
+    return bool(is_junction()) if callable(is_junction) else False
+
+
 def has_symlink_component(path: Path) -> bool:
     absolute = path.absolute()
     cursor = Path(absolute.anchor)
     for part in absolute.parts[1:]:
         cursor = cursor / part
-        if cursor.is_symlink():
+        if is_link_component(cursor):
             return True
     return False
 

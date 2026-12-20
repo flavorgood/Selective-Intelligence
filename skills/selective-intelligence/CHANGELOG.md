@@ -4,6 +4,8 @@ All notable behavior changes to Selective Intelligence are recorded here.
 
 ## 1.0.8 - 2026-10-16
 
+- Keep deterministic control identity platform-independent: symlink-rejection controls execute on POSIX and Windows, recorded eval coverage stays bound to that canonical name list, and release doctor still exact-matches the live digest. Feedback and release rejection checks treat Windows junctions as link components.
+- Bind the public discovery contract digest to the canonical LF `SKILL.md` bytes, and refresh the generated ChatGPT adapter from current portable sources.
 - Apply standing SI adoption before every task, including explicit maintenance of SI itself.
 - Resolve current authoritative source owners before retrieval; preserve the seven-level authority order.
 - Distinguish INTENT, IMPLEMENTED, PROVED, PUSHED, INTEGRATED, DEPLOYED, and LIVE VERIFIED.

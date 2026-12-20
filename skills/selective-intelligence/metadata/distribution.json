@@ -305,6 +305,7 @@
     "subskills/si-worker/SKILL.md",
     "tests/run_instruction_fidelity_vertical.py",
     "tests/test_context_budget.py",
+    "tests/test_eval_control_identity.py",
     "tests/test_feedback_integration.py",
     "tests/test_policy_guard_command_resolution.py",
     "tests/test_process_interrupt.py",

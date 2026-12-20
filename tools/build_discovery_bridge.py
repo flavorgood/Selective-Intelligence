@@ -388,9 +388,10 @@ def load_json(path: Path) -> dict:
 
 
 def contract_digest() -> str:
-    return hashlib.sha256(
-        (ROOT / "skills" / "selective-intelligence" / "SKILL.md").read_bytes()
-    ).hexdigest()
+    # Bind the canonical LF form so a Windows CRLF checkout publishes the same
+    # digest as the repository blob and every LF checkout.
+    raw = (ROOT / "skills" / "selective-intelligence" / "SKILL.md").read_bytes()
+    return hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
 
 
 def build_manifest() -> dict:
