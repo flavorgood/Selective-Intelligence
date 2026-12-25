@@ -9,6 +9,9 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+from types import SimpleNamespace
+import stat
 
 TEST_DIR = Path(__file__).resolve().parent
 SKILL_ROOT = TEST_DIR.parent
@@ -19,6 +22,7 @@ os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
 
 import eval as EVAL  # noqa: E402
 import release  # noqa: E402
+import feedback  # noqa: E402
 
 
 def control_digest(names: list[str]) -> str:
@@ -90,6 +94,37 @@ class DeterministicControlIdentityTests(unittest.TestCase):
             any("control identity does not match" in error for error in errors),
             errors,
         )
+
+
+class WindowsJunctionGuardTests(unittest.TestCase):
+    def test_feedback_refuses_directory_junction_ancestor(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            junction=root/"junction"
+            junction.mkdir()
+            store=junction/"feedback"/"events.jsonl"
+            with patch.object(Path,"is_junction",lambda p:p==junction,create=True):
+                assert feedback.has_symlink_component(store)
+                entries,errors=feedback.read_events(store)
+                self.assertEqual(entries,[])
+                self.assertTrue(errors)
+                self.assertFalse(store.exists())
+
+    def test_windows_reparse_tag_works_without_path_is_junction(self):
+        path=Path("old-python-junction")
+        with patch.object(Path,"is_symlink",return_value=False), patch.object(Path,"is_junction",None,create=True), patch.object(Path,"lstat",return_value=SimpleNamespace(st_reparse_tag=0xA0000003,st_mode=stat.S_IFDIR)):
+            self.assertTrue(feedback.path_is_symlink_or_junction(path))
+
+    def test_release_refuses_internal_directory_junction_even_when_target_remains_in_root(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            junction=root/"junction"
+            junction.mkdir()
+            (junction/"file.txt").write_text("fixture")
+            with patch.object(Path,"is_junction",lambda p:p==junction,create=True):
+                path,error=release.safe_release_file(root,Path("junction/file.txt"))
+                self.assertIsNone(path)
+                self.assertIn("symlink",error)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,7 @@ from urllib.parse import urlparse
 sys.dont_write_bytecode = True
 os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
 import behavior_eval
+from feedback import path_is_symlink_or_junction
 
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
@@ -364,7 +365,7 @@ def safe_release_file(root: Path, relative: Path) -> tuple[Path | None, str | No
     cursor = root
     for part in relative.parts:
         cursor = cursor / part
-        if cursor.is_symlink():
+        if path_is_symlink_or_junction(cursor):
             return None, f"symlink component is not allowed: {cursor.relative_to(root)}"
     try:
         release_root = root.resolve(strict=True)

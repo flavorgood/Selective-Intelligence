@@ -178,10 +178,8 @@ PLATFORM_SKIP_CONTROL_NAMES = frozenset(
 
 
 def directory_link_recognized(path: Path) -> bool:
-    if path.is_symlink():
-        return True
-    is_junction = getattr(path, "is_junction", None)
-    return bool(is_junction()) if callable(is_junction) else False
+    from feedback import path_is_symlink_or_junction
+    return path_is_symlink_or_junction(path)
 
 
 def create_directory_link(link: Path, target: Path) -> None:

@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import stat
 import uuid
 from pathlib import Path
 from typing import Any
@@ -139,12 +140,28 @@ def default_store(value: str | None) -> Path:
     return Path(value) if value else DEFAULT_STORE
 
 
+def path_is_symlink_or_junction(path: Path) -> bool:
+    """Reject name-surrogate directory junctions as well as symlinks."""
+    if path.is_symlink():
+        return True
+    is_junction = getattr(path, "is_junction", None)
+    if callable(is_junction) and is_junction():
+        return True
+    # Python <3.12 lacks Path.is_junction, but Windows lstat exposes the
+    # mount-point reparse tag. Missing paths are normal for new feedback stores.
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    return getattr(info, "st_reparse_tag", None) == getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", 0xA0000003)
+
+
 def has_symlink_component(path: Path) -> bool:
     absolute = path.absolute()
     cursor = Path(absolute.anchor)
     for part in absolute.parts[1:]:
         cursor = cursor / part
-        if cursor.is_symlink():
+        if path_is_symlink_or_junction(cursor):
             return True
     return False
 
