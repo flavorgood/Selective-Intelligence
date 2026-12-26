@@ -145,10 +145,14 @@ def make_worker_packet(*, session_id: str, task_id: str) -> dict[str, Any]:
                 "authorized_intent_hash": session.get("authorizedIntentHash"),
             },
             "producerRequired": ["adapterId", "surface", "generatedAt"],
+            "producerDeliveryMode": "manual_unverified",
             "files": "object mapping safe relative paths to UTF-8 text content",
             "notes": (
                 "Return the binding fields unchanged at the top level. "
                 "Do not relabel results from another task or an older checkpoint. "
+                "Producer fields are claims from an unverified import, not adapter or model attestation. "
+                "The tool capability inventory is not a worker registry. "
+                "Do not supply trusted executor receipts or claim verified delivery in worker JSON. "
                 "Do not include commands, secrets, absolute paths, or changes outside the bounded task."
             ),
         },
@@ -769,6 +773,23 @@ def validate_worker_artifact(artifact: dict[str, Any]) -> None:
     for field in ("adapterId", "surface", "generatedAt"):
         if not isinstance(producer.get(field), str) or not producer[field].strip():
             raise EngineError(f"worker artifact producer.{field} is required")
+    # This CLI/worker contract receives only model-controlled or manually
+    # supplied JSON. It has no trusted executor receipt channel. A claimed
+    # native route cannot become attested by relabeling the artifact.
+    if producer.get("deliveryMode", "manual_unverified") != "manual_unverified":
+        raise EngineError("registered-adapter delivery requires a trusted executor receipt; JSON imports are unverified")
+    if any(field in artifact for field in ("producerClaim", "executorReceipt", "trustedExecutorReceipt")):
+        raise EngineError("worker JSON cannot provide trusted producer-delivery evidence")
+
+
+def _unverified_producer_claim(artifact: dict[str, Any]) -> dict[str, Any]:
+    """Canonical receipt status; producer metadata is always an untrusted claim."""
+    return {
+        "claimedAdapterId": artifact["producer"]["adapterId"],
+        "status": "manual_unverified",
+        "deliveryAttested": False,
+        "generatorAttested": False,
+    }
 
 
 def _replace_bytes(target: Path, content: bytes, mode: int | None = None) -> None:
@@ -792,6 +813,7 @@ def apply_worker_artifact(
     *, session_id: str, task_id: str, artifact: dict[str, Any],
 ) -> dict[str, Any]:
     validate_worker_artifact(artifact)
+    producer_claim = _unverified_producer_claim(artifact)
     session = LS.load_session(session_id)
     if not session:
         raise EngineError("session not found")
@@ -887,6 +909,7 @@ def apply_worker_artifact(
                       "artifactType": "file", "relativePath": item["relative"].as_posix(),
                       "absolutePath": str(target), "sha256": evidence["sha256"],
                       "bytes": evidence["bytes"], "producer": artifact["producer"],
+                      "producerClaim": producer_claim,
                       "createdAt": evidence["timestamp"],
                       "authorized_checkpoint_id": session.get("authorizedCheckpointId"),
                       "authorized_intent_hash": session.get("authorizedIntentHash")}
@@ -895,6 +918,7 @@ def apply_worker_artifact(
         task["attempts"].append({
             "attemptId": f"attempt-{len(task['attempts']) + 1}",
             "type": "structured_worker_artifact", "producer": artifact["producer"],
+            "producerClaim": producer_claim,
             "fileArtifactIds": [record["artifactId"] for record in written], "timestamp": _now(),
             "authorized_checkpoint_id": session.get("authorizedCheckpointId"),
             "authorized_intent_hash": session.get("authorizedIntentHash"),

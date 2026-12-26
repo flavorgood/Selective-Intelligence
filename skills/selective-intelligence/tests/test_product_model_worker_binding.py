@@ -222,6 +222,55 @@ class WorkerBindingTests(unittest.TestCase):
         artifact["files"] = {}
         self.assert_denied_without_side_effect(artifact)
 
+    def test_legacy_manual_and_platynum_producer_labels_are_not_attestation(self):
+        for adapter_id in ("synthetic", "platynum-47", "unregistered-fixture"):
+            with self.subTest(adapter_id=adapter_id):
+                self.reset_session()
+                artifact = self.artifact()
+                artifact["producer"]["adapterId"] = adapter_id
+                result = self.apply(artifact)
+                claim = result["written"][0]["producerClaim"]
+                self.assertEqual(claim, {
+                    "claimedAdapterId": adapter_id,
+                    "status": "manual_unverified",
+                    "deliveryAttested": False,
+                    "generatorAttested": False,
+                })
+                self.assertEqual(result["session"]["queue"]["task-one"]["attempts"][-1]["producerClaim"], claim)
+
+    def test_verified_tool_inventory_does_not_attest_worker(self):
+        self.session["capabilityInventory"] = [{
+            "adapterId": "registered-fixture", "executable": True,
+            "verifiedCapabilities": ["structured_generation"], "probeEvidence": "fixture",
+        }]
+        artifact = self.artifact()
+        artifact["producer"]["adapterId"] = "registered-fixture"
+        artifact["producer"]["surface"] = "machine"
+        claim = self.apply(artifact)["written"][0]["producerClaim"]
+        self.assertFalse(claim["deliveryAttested"])
+        self.assertFalse(claim["generatorAttested"])
+
+    def test_claimed_machine_delivery_denied_even_when_id_is_registered(self):
+        for adapter_id in ("registered-fixture", "unregistered-fixture"):
+            with self.subTest(adapter_id=adapter_id):
+                self.reset_session()
+                self.session["capabilityInventory"] = [{
+                    "adapterId": "registered-fixture", "executable": True,
+                    "verifiedCapabilities": ["structured_generation"], "probeEvidence": "fixture",
+                }]
+                artifact = self.artifact()
+                artifact["producer"].update(adapterId=adapter_id, deliveryMode="registered_adapter")
+                self.assert_denied_without_side_effect(artifact)
+
+    def test_worker_json_cannot_supply_trusted_receipt_or_status(self):
+        for field in ("producerClaim", "executorReceipt", "trustedExecutorReceipt"):
+            with self.subTest(field=field):
+                self.reset_session()
+                artifact = self.artifact()
+                artifact[field] = {"verified": True, "packetId": "forged", "sha256": "forged"}
+                self.assert_denied_without_side_effect(artifact)
+
+
 
 if __name__ == "__main__":
     unittest.main()
