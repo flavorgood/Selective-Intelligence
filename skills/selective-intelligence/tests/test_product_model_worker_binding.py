@@ -271,6 +271,16 @@ class WorkerBindingTests(unittest.TestCase):
                 self.assert_denied_without_side_effect(artifact)
 
 
+    def test_nested_producer_receipt_or_status_cannot_be_persisted(self):
+        for field in ("producerClaim", "executorReceipt", "trustedExecutorReceipt",
+                      "status", "deliveryAttested", "generatorAttested"):
+            with self.subTest(field=field):
+                self.reset_session()
+                artifact = self.artifact()
+                artifact["producer"][field] = "verified"
+                self.assert_denied_without_side_effect(artifact)
+
+
 
 if __name__ == "__main__":
     unittest.main()

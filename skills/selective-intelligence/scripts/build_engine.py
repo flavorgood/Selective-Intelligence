@@ -773,6 +773,12 @@ def validate_worker_artifact(artifact: dict[str, Any]) -> None:
     for field in ("adapterId", "surface", "generatedAt"):
         if not isinstance(producer.get(field), str) or not producer[field].strip():
             raise EngineError(f"worker artifact producer.{field} is required")
+    # Only the established free-form producer labels and the explicit manual
+    # marker may be supplied. Nested worker-generated trust claims are equally
+    # untrusted and must not be preserved as competing receipt metadata.
+    allowed_producer_fields = {"adapterId", "surface", "generatedAt", "deliveryMode"}
+    if any(field not in allowed_producer_fields for field in producer):
+        raise EngineError("worker producer contains unsupported receipt or status metadata")
     # This CLI/worker contract receives only model-controlled or manually
     # supplied JSON. It has no trusted executor receipt channel. A claimed
     # native route cannot become attested by relabeling the artifact.
