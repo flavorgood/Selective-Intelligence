@@ -11,6 +11,7 @@ from contextlib import nullcontext
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -18,7 +19,9 @@ import types
 import unittest
 from unittest import mock
 
-SCRIPT_DIR = Path(__file__).resolve().parents[1] / "scripts"
+SCRIPT_DIR = Path(os.environ["SI_WORKER_BINDING_SCRIPT_DIR"]).resolve() if (
+    os.environ.get("SI_WORKER_BINDING_SCRIPT_DIR")
+) else Path(__file__).resolve().parents[1] / "scripts"
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 import checkpoint as CP
@@ -237,6 +240,29 @@ class WorkerBindingTests(unittest.TestCase):
                     "generatorAttested": False,
                 })
                 self.assertEqual(result["session"]["queue"]["task-one"]["attempts"][-1]["producerClaim"], claim)
+
+    def test_explicit_manual_mode_remains_unattested_on_every_adapter_label(self):
+        for adapter_id in ("synthetic", "platynum-47", "registered-fixture"):
+            with self.subTest(adapter_id=adapter_id):
+                self.reset_session()
+                self.session["capabilityInventory"] = [{
+                    "adapterId": adapter_id, "executable": True,
+                    "verifiedCapabilities": ["structured_generation"],
+                    "probeEvidence": "fixture",
+                }]
+                artifact = self.artifact()
+                artifact["producer"].update(adapterId=adapter_id,
+                                             deliveryMode="manual_unverified")
+                result = self.apply(artifact)
+                claim = result["written"][0]["producerClaim"]
+                self.assertEqual(claim, {
+                    "claimedAdapterId": adapter_id,
+                    "status": "manual_unverified",
+                    "deliveryAttested": False,
+                    "generatorAttested": False,
+                })
+                self.assertEqual(self.session["queue"]["task-one"]
+                                 ["attempts"][-1]["producerClaim"], claim)
 
     def test_verified_tool_inventory_does_not_attest_worker(self):
         self.session["capabilityInventory"] = [{
