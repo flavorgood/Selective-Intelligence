@@ -100,11 +100,14 @@ more than a line, it lives on a shelf and the catalog links it.
   may keep examples/ with one real input and one good output.
   Fold a stage nobody edits, script a check that never fails,
   split a contract that keeps growing.
-- Dead material causes drift. Under the owner's standing rules,
-  proven duplicates and regenerable output are deleted, stale
-  data is never presented as current, and the last copy is
-  never deleted on a dedupe rule. Never delete inside a live
-  job's tree.
+- Dead material causes drift, but this structure grants no
+  deletion authority on its own. Delete only under the owner's
+  explicit authorization: a standing owner rule (the owner's
+  rule that proven duplicates are deleted 100%, with the last
+  copy never deleted on that rule) or the owner's word for
+  the case at hand. Anything outside that authorization is
+  held, not deleted. Stale data is never presented as
+  current. Never delete inside a live job's tree.
 - Structure is not enforcement by itself. A check nobody runs
   and a gate nothing reads are decoration; wire the check into
   the route that actually ships, or say plainly that it is

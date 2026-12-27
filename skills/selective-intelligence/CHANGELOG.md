@@ -4,6 +4,7 @@ All notable behavior changes to Selective Intelligence are recorded here.
 
 ## Unreleased
 
+- Fix the PR #79 review defects: the staged-file write in `apply_worker_artifact` now goes only through the policy guard (the unguarded second `stage.write_bytes()` after `guarded_write_text()` is removed, with a negative changed-stage symlink control in the transaction tests), and the workspace-structure reference now states deletion happens only under the owner's explicit authorization instead of as a blanket rule.
 - Build workspace structure into SI (owner order 2026-12-27): folder structure as agent architecture, adapted from ICM (Van Clief & McDermott, arXiv:2603.16021, MIT) — sequence/shelf/catalog, contract per folder, factory apart from product, check gate per step, load-only-needed, one home per fact, status on disk, walk test, restructure with migration-map approval. Core stays lean; detail in references/workspace-structure.md.
 
 ## 1.0.8 - 2026-10-16

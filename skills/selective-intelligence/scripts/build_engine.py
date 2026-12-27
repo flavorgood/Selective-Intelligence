@@ -859,7 +859,10 @@ def apply_worker_artifact(
             stages.append(stage)
             decision, evidence = guarded_write_text(stage, item["content"], guard=guard,
                                                    session_id=session_id, task_id=task_id)
-            stage.write_bytes(item["content"].encode("utf-8"))
+            # The guarded write above is the only write to the stage. Never
+            # write it again unguarded: a stage path replaced after the
+            # guarded write (e.g. by a symlink) must fail the parity check
+            # below, not be written through.
             if stage.is_symlink() or stage.read_bytes() != item["content"].encode("utf-8"):
                 raise EngineError("staged bytes differ from the supplied file content")
             if item["mode"] is not None:
