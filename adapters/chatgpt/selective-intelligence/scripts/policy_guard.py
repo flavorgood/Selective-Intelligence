@@ -736,7 +736,7 @@ def guarded_write_text(
         raise PolicyDenied(decision)
     target.parent.mkdir(parents=True, exist_ok=True)
     # Preserve the supplied bytes for staged validation and evidence on every OS.
-    target.write_text(content, encoding="utf-8", newline="")
+    target.write_bytes(content.encode("utf-8"))
     decision["adapterInvocationStatus"] = "INVOKED"
     evidence = {
         "evidenceId": _id("write"),

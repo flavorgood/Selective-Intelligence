@@ -2,6 +2,10 @@
 
 All notable behavior changes to Selective Intelligence are recorded here.
 
+## Unreleased
+
+- Build workspace structure into SI (owner order 2026-12-27): folder structure as agent architecture, adapted from ICM (Van Clief & McDermott, arXiv:2603.16021, MIT) — sequence/shelf/catalog, contract per folder, factory apart from product, check gate per step, load-only-needed, one home per fact, status on disk, walk test, restructure with migration-map approval. Core stays lean; detail in references/workspace-structure.md.
+
 ## 1.0.8 - 2026-10-16
 
 - Apply standing SI adoption before every task, including explicit maintenance of SI itself.
