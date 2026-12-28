@@ -82,6 +82,22 @@ class TransactionTests(unittest.TestCase):
                 self.apply()
         self.assertEqual(list(self.workspace.iterdir()), [])
 
+    def test_changed_stage_symlink_is_rejected_without_writing_through(self):
+        victim = self.root / "victim.txt"
+        victim.write_bytes(b"victim original")
+        original = E.guarded_write_text
+        def swap_stage(path, content, **kwargs):
+            result = original(path, content, **kwargs)
+            stage = Path(path)
+            stage.unlink()
+            stage.symlink_to(victim)
+            return result
+        with mock.patch.object(E, "guarded_write_text", side_effect=swap_stage):
+            with self.assertRaises(E.EngineError):
+                self.apply({"first.txt": "new first"})
+        self.assertEqual(victim.read_bytes(), b"victim original")
+        self.assertFalse((self.workspace / "first.txt").exists())
+
     def test_failed_session_save_restores_original_files(self):
         (self.workspace / "first.txt").write_text("original", encoding="utf-8")
         original = LS.save_session

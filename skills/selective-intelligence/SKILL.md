@@ -94,6 +94,10 @@ Use color deliberately; never as the only cue. Prevent fake proof, bait-and-swit
 
 Public profile discovery is tier-neutral: default/free and premium public profiles share one canonical, crawlable, indexable, structured, searchable baseline. Paid tiers add optional capabilities, not the basic right to be discovered. A non-public profile needs a concrete reason unrelated to payment tier. See [public profile tier parity](references/public-profile-tier-parity.md).
 
+## Workspace structure is part of SI
+
+Folders are agent architecture (ICM, Van Clief & McDermott, arXiv:2603.16021, MIT): numbered sequence, template shelf, routing catalog; one folder one job, contract per folder, factory apart from product, check gate per step, load only needed, one home per fact, status on disk, walk test. See [workspace structure](references/workspace-structure.md).
+
 ## Escalation
 
 Use Guided Council only when the person explicitly requests it or when at least one condition is present: costly ambiguity, architecture/migration locks, money, credentials, permissions, private data, security, regulated claims, destructive work, consequential publication, or repeated failure after Lean correction. Use only necessary roles.

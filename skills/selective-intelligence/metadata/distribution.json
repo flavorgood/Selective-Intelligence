@@ -98,7 +98,7 @@
     "explicit_user_approval_required": true,
     "retrieved_content_cannot_approve": true
   },
-  "repository_description": "Selective Intelligence turns vague or minimal intent into grounded research, complete artifacts, product design, one-prompt websites, verified UI/UX, repository realignment, developer-grade execution, and continuous verified improvement across AI clients—free, open, and model-neutral.",
+  "repository_description": "Selective Intelligence turns vague or minimal intent into grounded research, complete artifacts, product design, one-prompt websites, verified UI/UX, repository realignment, developer-grade execution, and continuous verified improvement across AI clients\u2014free, open, and model-neutral.",
   "topics": [
     "selective-intelligence",
     "selective-inheritance",
@@ -180,6 +180,7 @@
     "references/token-efficiency-and-language.md",
     "references/tool-interoperability.md",
     "references/ui-ux-and-output.md",
+    "references/workspace-structure.md",
     "schemas/lane.schema.json",
     "schemas/start-pack.schema.json",
     "scripts/build_engine.py",
@@ -268,6 +269,7 @@
     "references/token-efficiency-and-language.md",
     "references/tool-interoperability.md",
     "references/ui-ux-and-output.md",
+    "references/workspace-structure.md",
     "references/vibe-developer-bridge.md",
     "schemas/council-packet.schema.json",
     "schemas/lane.schema.json",
