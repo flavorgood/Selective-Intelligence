@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "plugin": "selective-intelligence",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "submission_type": "skills_only",
   "availability": {
     "audience": "public",
@@ -10,7 +10,7 @@
   "publication": {
     "status": "update_candidate",
     "currently_published_version": "1.0.5",
-    "candidate_version": "1.0.8",
+    "candidate_version": "1.0.9",
     "verified_on": "2026-08-22",
     "directory_url": "https://chatgpt.com/plugins/plugins_6a89b55ab8e88191addc1c063e779ca7?q=Selective+Intelligence",
     "verification": "Visible under Public through exact-name Plugins Directory search"
