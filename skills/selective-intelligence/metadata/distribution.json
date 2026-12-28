@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "skill": "selective-intelligence",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "component_versions": {
-    "skill": "1.0.8",
+    "skill": "1.0.9",
     "start_pack_validator": "0.1.1",
     "start_pack_schema": "0.1.1",
     "council_protocol": "0.3.0"
@@ -123,13 +123,13 @@
   ],
   "portable_source_path": "skills/selective-intelligence",
   "recommended_vendored_path": ".agents/skills/selective-intelligence",
-  "archive_name": "selective-intelligence-1.0.8.zip",
+  "archive_name": "selective-intelligence-1.0.9.zip",
   "public_plugin": {
     "status": "submission_candidate",
     "submission_type": "skills_only",
     "manifest_source": "plugin-submission/plugin.json",
     "archive_manifest_path": ".codex-plugin/plugin.json",
-    "archive_name": "selective-intelligence-plugin-1.0.8.zip",
+    "archive_name": "selective-intelligence-plugin-1.0.9.zip",
     "website_url": "https://flavorgood.github.io/Selective-Intelligence/",
     "support_url": "https://github.com/flavorgood/Selective-Intelligence/issues",
     "privacy_policy_url": "https://github.com/flavorgood/Selective-Intelligence/blob/main/PRIVACY.md",
@@ -231,6 +231,7 @@
     "evals/results-1.0.5.json",
     "evals/results-1.0.6.json",
     "evals/results-1.0.7.json",
+    "evals/results-1.0.8.json",
     "lanes/si.execution.json",
     "lanes/si.planning.json",
     "metadata/distribution.json",
@@ -324,7 +325,7 @@
     "tests/test_product_model_handoff_completeness.py",
     "tests/test_product_model_repair_handoff.py",
     "tests/test_prompt_queue_continuity.py",
-    "evals/results-1.0.8.json"
+    "evals/results-1.0.9.json"
   ],
   "whole_run_usage_governor": {
     "scope": "entire_run",

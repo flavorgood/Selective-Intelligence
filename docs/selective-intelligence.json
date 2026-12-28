@@ -94,7 +94,7 @@
     "verified_by": "public exact-name directory search",
     "version": "1.0.5",
     "source_release_status": "update_candidate",
-    "candidate_version": "1.0.8",
+    "candidate_version": "1.0.9",
     "publication_is_not_adoption_proof": true
   },
   "clients": [

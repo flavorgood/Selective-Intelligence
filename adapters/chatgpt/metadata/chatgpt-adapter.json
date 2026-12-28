@@ -2,7 +2,7 @@
   "schema_version": 2,
   "adapter": "chatgpt_personal_skills",
   "skill": "selective-intelligence",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "portable_source_path": "skills/selective-intelligence",
   "adapter_path": "adapters/chatgpt/selective-intelligence",
   "transformation": "runtime_only_with_nested_role_entrypoints_as_role_references",
@@ -18,10 +18,10 @@
     "subskills/si-worker/SKILL.md": "subskills/si-worker/ROLE.md"
   },
   "behavioral_contract": "source_preserved_not_installed_behavior_proof",
-  "source_manifest_sha256": "f2e3e5d75e94d6b60cfa1879cbac5c815f1c8cf89a6189d03489b00ec0ab89dc",
+  "source_manifest_sha256": "41d0ceb928fc127d60d80ef7bbc0aaecc5eb3f9b07a1a757a23674fa80d1046e",
   "source_file_sha256": {
     "SKILL.md": "3d99b7d58d5c58eb13e8d080af227e0cc0eeba8ba31db38249014c6ab72720d4",
-    "VERSION": "326dd5d8641f399990de42def50ac29eb4c9222601c0a0a3fc3c947dd3bec65d",
+    "VERSION": "2df2bd7011e87351e2e3e296ddb7f2520270a76160f95b2d64b337167294f28c",
     "agents/openai.yaml": "5090139b222271205759e9c1cd34fbe154a0aae91221cb9fea47e7ecaf29e56c",
     "assets/icon.svg": "bbd2fc7be4ae81f8ff16bd26e26eab6d8547ef3ba1d6d7e49ba970c9a28fc77f",
     "evals/evals.json": "fa29072e7f0a7805b7a35d8b21fce5830dc97accf5458d5b0c6e70d013d71c42",
@@ -84,7 +84,7 @@
   },
   "projected_file_sha256": {
     "SKILL.md": "b0f2f8a7f9a6c04791dd122e2cbc809b6f67d1c73ad2d13148eaa98f99efbc67",
-    "VERSION": "326dd5d8641f399990de42def50ac29eb4c9222601c0a0a3fc3c947dd3bec65d",
+    "VERSION": "2df2bd7011e87351e2e3e296ddb7f2520270a76160f95b2d64b337167294f28c",
     "agents/openai.yaml": "5090139b222271205759e9c1cd34fbe154a0aae91221cb9fea47e7ecaf29e56c",
     "assets/icon.svg": "bbd2fc7be4ae81f8ff16bd26e26eab6d8547ef3ba1d6d7e49ba970c9a28fc77f",
     "evals/evals.json": "fa29072e7f0a7805b7a35d8b21fce5830dc97accf5458d5b0c6e70d013d71c42",
